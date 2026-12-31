@@ -143,3 +143,26 @@ export async function setPreferredLanguage(
   if (error) throw error;
   if (!data) throw new Error('No profile was updated for the signed-in user.');
 }
+
+export async function getVoiceGuidancePreference(
+  client: SupabaseClient<Database>,
+  userId: string,
+): Promise<boolean> {
+  const { data, error } = await client
+    .from('user_profiles')
+    .select('voice_guidance_enabled')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.voice_guidance_enabled ?? true;
+}
+
+export async function saveVoiceGuidancePreference(
+  client: SupabaseClient<Database>,
+  enabled: boolean,
+): Promise<void> {
+  const { error } = await client.rpc('save_voice_guidance_preference', {
+    p_enabled: enabled,
+  });
+  if (error) throw error;
+}

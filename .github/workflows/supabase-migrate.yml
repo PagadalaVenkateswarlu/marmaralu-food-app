@@ -1,0 +1,50 @@
+name: Supabase migrations
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Supabase environment
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+      confirm_production:
+        description: Type PRODUCTION only to target production
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Apply migrations
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: |
+          if [ "${{ inputs.environment }}" = "production" ] && [ "${{ inputs.confirm_production }}" != "PRODUCTION" ]; then
+            echo "Production migration requires confirm_production=PRODUCTION" >&2
+            exit 1
+          fi
+      - run: corepack pnpm dlx supabase@latest migration list --remote="${SUPABASE_PROJECT_REF}"
+      - run: corepack pnpm dlx supabase@latest db push --remote="${SUPABASE_PROJECT_REF}" --password "${SUPABASE_DB_PASSWORD}" --dry-run
+      - run: corepack pnpm dlx supabase@latest db push --remote="${SUPABASE_PROJECT_REF}" --password "${SUPABASE_DB_PASSWORD}" --yes
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}

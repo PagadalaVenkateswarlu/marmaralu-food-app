@@ -12,7 +12,10 @@ export async function requireProtectedArea(area: ProtectedArea) {
     error: userError,
   } = await supabase.auth.getUser();
 
-  if (userError) throw userError;
+  if (userError) {
+    if (userError.name === 'AuthSessionMissingError') redirect('/auth');
+    throw userError;
+  }
   if (!user) redirect('/auth');
 
   const access = await getAuthAccessSnapshot(supabase, user.id);

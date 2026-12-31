@@ -13,6 +13,11 @@ import type {
 } from '@maramaralu/domain';
 import { getOrderReviewQueue, transitionShopOrder } from '@maramaralu/supabase';
 import {
+  exportOperationalData,
+  searchOperationalOrders,
+  toCsv,
+} from '@maramaralu/supabase';
+import {
   DEFAULT_LOCALE,
   formatLocaleCurrency,
   formatLocaleDateOnly,
@@ -87,6 +92,11 @@ export function OrderApprovalWorkspace() {
     pickupDate?: string;
     status?: OrderStatus;
   }>({});
+  const [operationalSearch, setOperationalSearch] = useState('');
+  const [operationalPaymentState, setOperationalPaymentState] = useState<'unpaid' | 'partial' | 'paid' | ''>('');
+  const [operationalOffset, setOperationalOffset] = useState(0);
+  const [operationalRows, setOperationalRows] = useState<Array<Record<string, unknown>>>([]);
+  const [operationalTotal, setOperationalTotal] = useState(0);
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [reasonErrors, setReasonErrors] = useState<Record<string, string>>({});
   const [pendingConfirmation, setPendingConfirmation] = useState<PendingConfirmation | null>(null);
@@ -133,6 +143,25 @@ export function OrderApprovalWorkspace() {
   useEffect(() => {
     if (client && shopId) void loadOrders();
   }, [client, loadOrders, reloadCounter, shopId]);
+
+  useEffect(() => {
+    if (!client || !shopId) return;
+    const timer = window.setTimeout(() => {
+      void searchOperationalOrders(client, {
+        shopId,
+        search: operationalSearch,
+        status: statusFilter || undefined,
+        pickupDate: pickupDate || undefined,
+        paymentState: operationalPaymentState || undefined,
+        offset: operationalOffset,
+        limit: 50,
+      }).then((result) => {
+        setOperationalRows(result.rows);
+        setOperationalTotal(result.total);
+      }).catch((issue) => setLoadError(errorMessage(issue)));
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [client, operationalOffset, operationalPaymentState, operationalSearch, pickupDate, shopId, statusFilter]);
 
   function makeTransitionInput(
     order: OrderReview['order'],
@@ -200,6 +229,43 @@ export function OrderApprovalWorkspace() {
     void executeTransition(makeTransitionInput(order, nextStatus), order.orderNumber);
   }
 
+  async function downloadOperationalCsv() {
+    if (!client || !shopId) return;
+    try {
+      const rows = await exportOperationalData(client, {
+        shopId,
+        exportType: 'orders',
+        filters: {
+          search: operationalSearch,
+          status: statusFilter || null,
+          pickupDate: pickupDate || null,
+          paymentState: operationalPaymentState || null,
+        },
+        limit: 5000,
+      });
+      const csv = toCsv(
+        ['Order Number', 'Status', 'Customer Name', 'Customer Phone', 'Pickup Date', 'Total Paise', 'Created At'],
+        rows.map((row) => [
+          row.orderNumber,
+          row.status,
+          row.customerName,
+          row.customerPhone,
+          row.pickupDate,
+          row.totalPaise,
+          row.createdAt,
+        ]),
+      );
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'orders.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (issue) {
+      setLoadError(errorMessage(issue));
+    }
+  }
+
   function submitFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setAppliedFilters({
@@ -241,6 +307,75 @@ export function OrderApprovalWorkspace() {
           >
             {t('orderManagement.refresh')}
           </Button>
+        </div>
+
+        <div className="ds-section ds-stack" aria-label="Operational order search">
+          <TextInput
+            id="operational-order-search"
+            label="Search order, customer or phone"
+            value={operationalSearch}
+            onChange={(event) => {
+              setOperationalOffset(0);
+              setOperationalSearch(event.target.value);
+            }}
+          />
+          <div className={styles.filterRow}>
+            <label className="ds-field">
+              <span className="ds-label">Payment state</span>
+              <select
+                className="ds-input"
+                value={operationalPaymentState}
+                onChange={(event) => {
+                  setOperationalOffset(0);
+                  setOperationalPaymentState(event.target.value as 'unpaid' | 'partial' | 'paid' | '');
+                }}
+              >
+                <option value="">Any payment state</option>
+                <option value="unpaid">Unpaid</option>
+                <option value="partial">Partially paid</option>
+                <option value="paid">Paid</option>
+              </select>
+            </label>
+            <Button type="button" variant="secondary" onClick={() => void downloadOperationalCsv()}>
+              Export CSV
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => window.print()}>
+              Print pickup list
+            </Button>
+          </div>
+          <p className="ds-muted">{operationalTotal} results</p>
+          {operationalRows.length === 0 ? (
+            <p className="ds-muted">No matching operational orders.</p>
+          ) : (
+            <ul className={styles.orderList}>
+              {operationalRows.map((row) => (
+                <li key={String(row.id)}>
+                  <strong>{String(row.orderNumber)}</strong>
+                  <span>{String(row.customerName)}</span>
+                  <span>{String(row.status)}</span>
+                  <span>{String(row.pickupDate)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className={styles.filterRow}>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={operationalOffset === 0}
+              onClick={() => setOperationalOffset((offset) => Math.max(0, offset - 50))}
+            >
+              Previous
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={operationalOffset + 50 >= operationalTotal}
+              onClick={() => setOperationalOffset((offset) => offset + 50)}
+            >
+              Next
+            </Button>
+          </div>
         </div>
 
         {configurationError ? (

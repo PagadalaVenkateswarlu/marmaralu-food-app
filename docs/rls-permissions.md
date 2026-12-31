@@ -208,10 +208,85 @@ Policy identifiers by table:
   `device_push_tokens_delete_self`
 - `audit_events`: `audit_events_owner_select`
 
-No conversation tables or buckets exist yet. Add their policies alongside the
-migrations that introduce them; conversation policies must bind each row to
-its authenticated participants, and any additional Storage policies must
-validate the shop/user path against the same authorization model.
+### Prompt 17 dashboard and staff administration
+
+- `get_owner_dashboard(shop_id)` is a security-definer read aggregate with a fixed
+  `Asia/Kolkata` business date. It denies staff and owners outside the shop and
+  omits cards for modules whose permission is not granted. Revenue is only present
+  for owners or staff with `view_finances`/`manage_finances`.
+- `list_shop_staff`, `invite_shop_staff`, `update_shop_staff_permissions`, and
+  `suspend_shop_staff` are owner-only trusted operations. Membership and permission
+  DML is revoked from the `authenticated` role; direct API changes are denied.
+- Invitation is implemented for an existing verified Auth profile found by email.
+  Production provisioning should continue to use Supabase Auth invitations or a
+  trusted administrator before the profile is invited to the shop.
+- Staff privilege changes create `shop_memberships` or
+  `shop_membership_permissions` audit events with old and new values.
+
+### Prompt 18 realtime and in-app notifications
+
+- `in_app_notifications` is per-recipient and private. RLS permits a user to
+  SELECT and mark only their own notification rows as read; direct INSERT/DELETE
+  is revoked from API roles.
+- Database triggers create deterministic, idempotent notifications for order
+  creation and status changes. Customer, owner, and explicitly permitted staff
+  recipients are selected separately; unrelated users receive no row.
+- Realtime exposes only RLS-allowed order/event/notification changes. Clients
+  treat events as invalidation signals and refetch authoritative data. Reconnect,
+  foreground, focus, and online callbacks resync; payload replay is deduplicated
+  by stable notification or order/commit keys.
+
+### Prompt 19 push notification delivery
+
+- `notification_outbox`, device push delivery rows and provider processing are
+  backend-only. API roles cannot read or mutate the outbox directly.
+- `device_push_tokens` and `notification_preferences` are scoped to the
+  authenticated user. Push registration/removal and preference updates use
+  validated RPC operations.
+- Order, payment and low-stock triggers insert idempotent outbox intents in the
+  same database transaction as the business event. The Edge worker performs
+  retries and backoff; it is the only component with provider credentials.
+
+### Prompt 20 multilingual conversations
+
+- `conversations`, participants, messages, translations and attachments are
+  RLS-protected. The sender and participant identity are validated inside
+  security-definer RPCs; clients cannot supply a trusted sender ID directly.
+- Direct chat/message/translation writes are revoked from API roles. Opening,
+  sending, reading, assigning, reporting and closing use owner/participant
+  validated operations.
+- `chat-attachments` is private. Storage object access requires the participant
+  to be authorized for the conversation ID encoded in the object path.
+
+### Prompt 22 voice messages
+
+- `voice_messages` and `voice_transcripts` are readable only by conversation
+  participants. Direct writes are revoked; upload metadata, upload completion
+  and deletion use participant/sender validated RPC operations.
+- `voice-messages` is a private 10 MB bucket limited to supported audio MIME
+  types. Storage object access requires the authenticated participant to own
+  the conversation ID encoded in the object path.
+- The server worker owns Azure Speech/Translator credentials and records
+  transcripts, translations, processing errors and 30-day retention metadata.
+
+### Prompt 23 LiveKit calls
+
+- `call_sessions` is readable only by the caller/callee and authorized
+  conversation participant. Direct writes are revoked; create/accept/reject/
+  miss/cancel/end operations use the trusted call-state RPC.
+- `issue-livekit-token` verifies the Supabase JWT, conversation participant,
+  call participant and terminal state before minting a short-lived room token.
+  LiveKit API secret values never enter client code or database rows.
+- Call metadata is retained without media recording. Recording remains disabled.
+
+### Prompt 24 translated-call POC
+
+- `translated_call_sessions`, participant settings and usage are readable only
+  by the two call participants. Direct writes are revoked; settings use a
+  participant-validated RPC.
+- Raw call audio and transcript content are not stored. Usage rows contain only
+  provider, duration, character count, status and error code.
+- The POC is feature-gated and remains separate from the stable call path.
 
 ## Required negative authorization tests
 

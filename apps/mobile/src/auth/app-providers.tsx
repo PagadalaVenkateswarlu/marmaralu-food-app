@@ -6,6 +6,10 @@ import type { ProfileLocalePreferenceStore } from '@maramaralu/i18n';
 
 import { LanguageProvider } from '../i18n/language-provider';
 import { AuthProvider, useAuth } from './auth-provider';
+import { NotificationProvider } from './notification-provider';
+import { initSentry } from '../sentry';
+
+initSentry();
 
 function AuthenticatedLanguageProvider({ children }: { children: ReactNode }) {
   const { client, profile, user } = useAuth();
@@ -37,7 +41,9 @@ function AuthenticatedLanguageProvider({ children }: { children: ReactNode }) {
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <AuthProvider>
-      <AuthenticatedLanguageProvider>{children}</AuthenticatedLanguageProvider>
+      <AuthenticatedLanguageProvider>
+        <NotificationProvider>{children}</NotificationProvider>
+      </AuthenticatedLanguageProvider>
     </AuthProvider>
   );
 }

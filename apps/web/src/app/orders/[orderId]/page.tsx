@@ -18,6 +18,7 @@ import { useAuth } from '../../../auth/auth-provider';
 import { ErrorState, LoadingState, StatusBadge } from '../../../components/ui';
 import { useLanguage } from '../../../i18n/language-provider';
 import { createWebSupabaseBrowserClient } from '../../../lib/supabase/client';
+import { VoiceGuidanceButton } from '../../../components/voice-guidance-button';
 
 export default function CustomerOrderPage() {
   const { t } = useTranslation();
@@ -53,6 +54,12 @@ export default function CustomerOrderPage() {
     void loadOrder();
   }, [loadOrder, retry]);
 
+  useEffect(() => {
+    const onDataRefresh = () => setRetry((value) => value + 1);
+    window.addEventListener('maramaralu:data-refresh', onDataRefresh);
+    return () => window.removeEventListener('maramaralu:data-refresh', onDataRefresh);
+  }, []);
+
   const order = tracking?.order ?? null;
 
   return (
@@ -85,6 +92,10 @@ export default function CustomerOrderPage() {
             <strong>{order.orderNumber}</strong>
           </div>
           <StatusBadge label={t(`orderStatus.${order.status}`)} />
+          <VoiceGuidanceButton
+            text={`${t(`orderStatus.${order.status}`)}. ${order.orderNumber}. ${t('orderRequest.pickupDate')}: ${formatLocaleDateOnly(order.pickupWindow.pickupDate, locale)}.`}
+            locale={locale}
+          />
           <section className="order-tracking__section">
             <h2>{t('fulfilment.timeline')}</h2>
             <ol className="order-tracking__timeline">

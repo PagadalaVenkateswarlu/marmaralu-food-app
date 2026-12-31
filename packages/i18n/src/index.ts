@@ -1,5 +1,6 @@
 import { createInstance } from 'i18next';
 import type { OrderStatus } from '@maramaralu/domain';
+export * from './speech.ts';
 
 export const SUPPORTED_LOCALES = ['te', 'en', 'hi'] as const;
 export type LocaleCode = (typeof SUPPORTED_LOCALES)[number];
@@ -81,6 +82,9 @@ export interface LocaleDictionary {
   settings: {
     title: string;
     description: string;
+    voiceGuidance: string;
+    voiceGuidanceEnabled: string;
+    voiceGuidanceDisabled: string;
   };
   auth: {
     title: string;
@@ -118,6 +122,27 @@ export interface LocaleDictionary {
     ownerDashboard: string;
     updatePassword: string;
     loading: string;
+  };
+  dashboard: {
+    title: string;
+    paidSalesToday: string;
+    requestedOrders: string;
+    activeOrders: string;
+    readyOrders: string;
+    lowStockProducts: string;
+    unpaidOrders: string;
+    recentOrders: string;
+    pickupSchedule: string;
+    inventorySummary: string;
+    quickActions: string;
+    staffAdministration: string;
+    noRecentOrders: string;
+    noPickupSchedule: string;
+    accessDenied: string;
+    notifications: string;
+    markAllRead: string;
+    noNotifications: string;
+    translationUnavailable: string;
   };
   catalog: {
     title: string;
@@ -679,6 +704,9 @@ const te: LocaleDictionary = {
   settings: {
     title: 'భాషా సెట్టింగ్‌లు',
     description: 'యాప్‌లో కనిపించే భాషను ఎంచుకోండి.',
+    voiceGuidance: 'చదివి వినిపించే మార్గదర్శకం',
+    voiceGuidanceEnabled: 'వాయిస్ మార్గదర్శకం ఆన్',
+    voiceGuidanceDisabled: 'వాయిస్ మార్గదర్శకం ఆఫ్',
   },
   auth: {
     title: 'సైన్ ఇన్ చేయండి',
@@ -716,6 +744,27 @@ const te: LocaleDictionary = {
     ownerDashboard: 'యజమాని డాష్‌బోర్డ్',
     updatePassword: 'పాస్‌వర్డ్ మార్చండి',
     loading: 'లోడ్ అవుతోంది…',
+  },
+  dashboard: {
+    title: 'దుకాణ డాష్‌బోర్డ్',
+    paidSalesToday: 'ఈ రోజు చెల్లించిన అమ్మకాలు',
+    requestedOrders: 'అనుమతి కావాల్సిన ఆర్డర్లు',
+    activeOrders: 'అంగీకరించిన/తయారీ ఆర్డర్లు',
+    readyOrders: 'తీసుకోవడానికి సిద్ధం',
+    lowStockProducts: 'తక్కువ స్టాక్ వస్తువులు',
+    unpaidOrders: 'చెల్లించని/పాక్షిక చెల్లింపు ఆర్డర్లు',
+    recentOrders: 'ఇటీవలి ఆర్డర్లు',
+    pickupSchedule: 'ఈ రోజు తీసుకోవాల్సిన షెడ్యూల్',
+    inventorySummary: 'స్టాక్ సారాంశం',
+    quickActions: 'త్వరిత చర్యలు',
+    staffAdministration: 'సిబ్బంది నిర్వహణ',
+    noRecentOrders: 'ఇటీవలి ఆర్డర్లు లేవు.',
+    noPickupSchedule: 'ఈ రోజు తీసుకోవాల్సిన ఆర్డర్లు లేవు.',
+    accessDenied: 'ఈ విభాగానికి మీకు అనుమతి లేదు.',
+    notifications: 'నోటిఫికేషన్లు',
+    markAllRead: 'అన్నింటినీ చదివినవిగా గుర్తించండి',
+    noNotifications: 'కొత్త నోటిఫికేషన్లు లేవు.',
+    translationUnavailable: 'అనువాదం అందుబాటులో లేదు.',
   },
   catalog: {
     title: 'వస్తువులు చూడండి',
@@ -1278,6 +1327,9 @@ const en: LocaleDictionary = {
   settings: {
     title: 'Language settings',
     description: 'Choose the language shown in the app.',
+    voiceGuidance: 'Voice guidance',
+    voiceGuidanceEnabled: 'Voice guidance is on',
+    voiceGuidanceDisabled: 'Voice guidance is off',
   },
   auth: {
     title: 'Sign in',
@@ -1315,6 +1367,27 @@ const en: LocaleDictionary = {
     ownerDashboard: 'Owner dashboard',
     updatePassword: 'Update password',
     loading: 'Loading…',
+  },
+  dashboard: {
+    title: 'Shop dashboard',
+    paidSalesToday: 'Paid sales today',
+    requestedOrders: 'Orders awaiting decision',
+    activeOrders: 'Accepted/preparing orders',
+    readyOrders: 'Ready for pickup',
+    lowStockProducts: 'Low-stock products',
+    unpaidOrders: 'Unpaid/partially paid orders',
+    recentOrders: 'Recent orders',
+    pickupSchedule: "Today's pickup schedule",
+    inventorySummary: 'Inventory summary',
+    quickActions: 'Quick actions',
+    staffAdministration: 'Staff administration',
+    noRecentOrders: 'No recent orders.',
+    noPickupSchedule: 'There are no pickups scheduled for today.',
+    accessDenied: 'You do not have permission for this section.',
+    notifications: 'Notifications',
+    markAllRead: 'Mark all as read',
+    noNotifications: 'No new notifications.',
+    translationUnavailable: 'Translation unavailable.',
   },
   catalog: {
     title: 'Browse products',
@@ -1880,6 +1953,9 @@ const hi: LocaleDictionary = {
   settings: {
     title: 'भाषा सेटिंग्स',
     description: 'ऐप में दिखाई जाने वाली भाषा चुनें।',
+    voiceGuidance: 'आवाज़ मार्गदर्शन',
+    voiceGuidanceEnabled: 'आवाज़ मार्गदर्शन चालू है',
+    voiceGuidanceDisabled: 'आवाज़ मार्गदर्शन बंद है',
   },
   auth: {
     title: 'साइन इन करें',
@@ -1917,6 +1993,27 @@ const hi: LocaleDictionary = {
     ownerDashboard: 'मालिक डैशबोर्ड',
     updatePassword: 'पासवर्ड बदलें',
     loading: 'लोड हो रहा है…',
+  },
+  dashboard: {
+    title: 'दुकान डैशबोर्ड',
+    paidSalesToday: 'आज की प्राप्त बिक्री',
+    requestedOrders: 'फ़ैसले की प्रतीक्षा में ऑर्डर',
+    activeOrders: 'स्वीकृत/तैयारी में ऑर्डर',
+    readyOrders: 'ले जाने के लिए तैयार',
+    lowStockProducts: 'कम स्टॉक वाली वस्तुएँ',
+    unpaidOrders: 'बकाया/आंशिक भुगतान ऑर्डर',
+    recentOrders: 'हाल के ऑर्डर',
+    pickupSchedule: 'आज का पिकअप शेड्यूल',
+    inventorySummary: 'स्टॉक सारांश',
+    quickActions: 'त्वरित कार्रवाई',
+    staffAdministration: 'कर्मचारी प्रशासन',
+    noRecentOrders: 'कोई हाल का ऑर्डर नहीं है।',
+    noPickupSchedule: 'आज कोई पिकअप शेड्यूल नहीं है।',
+    accessDenied: 'इस अनुभाग के लिए आपकी अनुमति नहीं है।',
+    notifications: 'सूचनाएँ',
+    markAllRead: 'सभी को पढ़ा हुआ चिह्नित करें',
+    noNotifications: 'कोई नई सूचना नहीं है।',
+    translationUnavailable: 'अनुवाद उपलब्ध नहीं है।',
   },
   catalog: {
     title: 'वस्तुएँ देखें',

@@ -30,6 +30,7 @@ import { addWebOrderDraftItem } from '../../../features/orders/order-draft-stora
 import { useLanguage } from '../../../i18n/language-provider';
 import { createWebSupabaseBrowserClient } from '../../../lib/supabase/client';
 import { getWebSupabaseEnv } from '../../../lib/supabase/public-env';
+import { VoiceGuidanceButton } from '../../../components/voice-guidance-button';
 
 export default function ProductDetailPage() {
   const { t } = useTranslation();
@@ -149,6 +150,10 @@ export default function ProductDetailPage() {
           <div className="product-detail__content">
             <p className="ds-eyebrow">{t('catalog.productDetails')}</p>
             <h1>{label.name}</h1>
+            <VoiceGuidanceButton
+              text={`${label.name}. ${label.description ?? ''}`}
+              locale={locale}
+            />
             {label.description ? <p className="ds-muted">{label.description}</p> : null}
             {item.category ? (
               <StatusBadge label={getLocalizedCategoryName(item.category, locale)} />

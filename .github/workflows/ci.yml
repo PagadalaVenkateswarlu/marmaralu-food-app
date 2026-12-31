@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: corepack pnpm install --frozen-lockfile
+      - run: corepack pnpm lint
+      - run: corepack pnpm typecheck
+      - run: corepack pnpm test
+      - run: corepack pnpm --filter @maramaralu/web build
+      - run: corepack pnpm dlx supabase@latest start
+      - run: corepack pnpm dlx supabase@latest migration up
+      - run: corepack pnpm test:database
+      - run: corepack pnpm --filter @maramaralu/web exec playwright install --with-deps chromium
+      - run: corepack pnpm test:e2e

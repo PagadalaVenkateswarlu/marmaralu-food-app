@@ -508,7 +508,7 @@ begin
       || '-'
       || pg_catalog.lpad(
         order_reference_number::text,
-        pg_catalog.greatest(6, pg_catalog.length(order_reference_number::text)),
+        greatest(6, pg_catalog.length(order_reference_number::text)),
         '0'
       ),
     'requested',

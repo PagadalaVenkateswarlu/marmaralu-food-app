@@ -8,3 +8,4 @@ export * from './quantity-stepper';
 export * from './states';
 export * from './status-badge';
 export * from './text-input';
+export * from './voice-guidance-button';

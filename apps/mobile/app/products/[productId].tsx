@@ -21,6 +21,7 @@ import {
   LoadingState,
   QuantityStepper,
   StatusBadge,
+  VoiceGuidanceButton,
 } from '../../src/components/ui';
 import { addMobileOrderDraftItem } from '../../src/features/orders/order-draft-storage';
 import { useLanguage } from '../../src/i18n/language-provider';
@@ -153,6 +154,10 @@ export default function ProductDetailScreen() {
           <Text accessibilityRole="header" style={styles.heading}>
             {label.name}
           </Text>
+          <VoiceGuidanceButton
+            text={`${label.name}. ${label.description ?? ''}`}
+            locale={locale}
+          />
           {label.description ? <Text style={styles.description}>{label.description}</Text> : null}
           {item.category ? (
             <StatusBadge label={getLocalizedCategoryName(item.category, locale)} />

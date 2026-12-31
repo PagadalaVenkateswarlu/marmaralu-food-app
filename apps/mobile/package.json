@@ -7,19 +7,29 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "lint": "eslint . --max-warnings=0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test src/*.test.ts"
   },
   "dependencies": {
+    "@livekit/react-native": "^3.2.0",
+    "@livekit/react-native-expo-plugin": "^1.2.0",
     "@maramaralu/i18n": "workspace:*",
     "@maramaralu/supabase": "workspace:*",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@sentry/react-native": "^8.41.0",
     "@supabase/supabase-js": "2.121.0",
     "expo": "~58.1.5",
+    "expo-audio": "~58.0.12",
     "expo-constants": "~58.0.16",
+    "expo-device": "~58.0.5",
+    "expo-file-system": "~58.0.18",
     "expo-linking": "~58.0.18",
+    "expo-notifications": "~58.1.12",
     "expo-router": "~58.1.2",
+    "expo-speech": "^58.0.4",
     "expo-status-bar": "~58.0.6",
     "i18next": "27.2.17",
+    "livekit-client": "^2.26.3",
     "react": "19.3.0",
     "react-i18next": "18.0.5",
     "react-native": "0.88.2",
@@ -29,6 +39,7 @@
   },
   "devDependencies": {
     "@react-native/metro-config": "0.88.2",
+    "@types/node": "24.10.0",
     "@types/react": "19.3.4"
   }
 }

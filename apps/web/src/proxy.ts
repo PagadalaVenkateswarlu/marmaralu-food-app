@@ -34,6 +34,8 @@ export async function proxy(request: NextRequest) {
     throw error;
   }
 
+  supabaseResponse.headers.set('x-robots-tag', 'noindex,nofollow,noarchive');
+
   return supabaseResponse;
 }
 
@@ -47,5 +49,7 @@ export const config = {
     '/owner/:path*',
     '/staff/:path*',
     '/onboarding/:path*',
+    '/connect/:path*',
+    '/settings/:path*',
   ],
 };

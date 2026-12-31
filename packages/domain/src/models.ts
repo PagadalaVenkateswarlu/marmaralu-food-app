@@ -587,6 +587,87 @@ export const ExpenseSchema = z
 
 export const ReportTypeSchema = z.enum(['sales', 'inventory', 'orders', 'expenses']);
 
+export const ShopPermissionSchema = z.enum([
+  'manage_catalog',
+  'view_inventory',
+  'manage_inventory',
+  'view_orders',
+  'manage_orders',
+  'view_customers',
+  'manage_customers',
+  'view_payments',
+  'manage_payments',
+  'view_finances',
+  'manage_finances',
+]);
+
+export const OwnerDashboardResponseSchema = z
+  .object({
+    timezone: z.literal('Asia/Kolkata'),
+    businessDate: DateOnlySchema,
+    generatedAt: UtcTimestampSchema,
+    cards: z
+      .object({
+        paidSalesTodayPaise: MoneyPaiseSchema.nullable(),
+        requestedOrders: z.number().int().nonnegative().nullable(),
+        activeOrders: z.number().int().nonnegative().nullable(),
+        readyOrders: z.number().int().nonnegative().nullable(),
+        lowStockProducts: z.number().int().nonnegative().nullable(),
+        unpaidOrPartiallyPaidOrders: z.number().int().nonnegative().nullable(),
+      })
+      .strict(),
+    recentOrders: z
+      .array(
+        z
+          .object({
+            id: IdentifierSchema,
+            orderNumber: z.string().trim().min(1).max(32),
+            status: OrderStatusSchema,
+            totalPaise: MoneyPaiseSchema,
+            pickupDate: DateOnlySchema,
+            pickupStartTime: TimeOfDaySchema,
+            pickupEndTime: TimeOfDaySchema,
+            createdAt: UtcTimestampSchema,
+          })
+          .strict(),
+      )
+      .max(10),
+    todaysPickupSchedule: z
+      .array(
+        z
+          .object({
+            id: IdentifierSchema,
+            orderNumber: z.string().trim().min(1).max(32),
+            status: OrderStatusSchema,
+            pickupStartTime: TimeOfDaySchema,
+            pickupEndTime: TimeOfDaySchema,
+          })
+          .strict(),
+      )
+      .max(100),
+    inventorySummary: z
+      .object({
+        totalProducts: z.number().int().nonnegative(),
+        lowStockProducts: z.number().int().nonnegative(),
+        zeroStockProducts: z.number().int().nonnegative(),
+      })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+
+export const ShopStaffMemberSchema = z
+  .object({
+    membershipId: IdentifierSchema,
+    userId: IdentifierSchema,
+    fullName: z.string().trim().min(1).max(120),
+    email: EmailAddressSchema.nullable(),
+    phoneNumber: PhoneNumberSchema,
+    status: z.enum(['invited', 'active', 'suspended']),
+    permissions: z.array(ShopPermissionSchema).max(11),
+  })
+  .strict();
+
 export const FinancialReportFiltersSchema = z
   .object({
     shopId: IdentifierSchema,
@@ -716,6 +797,9 @@ export type Expense = z.infer<typeof ExpenseSchema>;
 export type ReportType = z.infer<typeof ReportTypeSchema>;
 export type ReportFilters = z.infer<typeof ReportFiltersSchema>;
 export type FinancialReportFilters = z.infer<typeof FinancialReportFiltersSchema>;
+export type ShopPermission = z.infer<typeof ShopPermissionSchema>;
+export type OwnerDashboardResponse = z.infer<typeof OwnerDashboardResponseSchema>;
+export type ShopStaffMember = z.infer<typeof ShopStaffMemberSchema>;
 export type Conversation = z.infer<typeof ConversationSchema>;
 export type ConversationParticipant = z.infer<typeof ConversationParticipantSchema>;
 export type TextMessage = z.infer<typeof TextMessageSchema>;
