@@ -1,0 +1,152 @@
+.workspace {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.toolbar,
+.entryHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.toolbar h1,
+.activity h2,
+.entry h3 {
+  margin: 0;
+}
+
+.help {
+  max-width: 62rem;
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.totals div {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.totals dt {
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.totals dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.activity {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.entries {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.entryHeading p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+}
+
+.entryHeading > strong {
+  font-size: var(--font-size-lg);
+  overflow-wrap: anywhere;
+}
+
+.debit {
+  color: var(--color-danger);
+}
+
+.entryDetails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.entryDetails div {
+  min-width: 0;
+}
+
+.entryDetails dt {
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.entryDetails dd {
+  margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.adjustment {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.selectField,
+.textAreaField {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.textAreaField textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.success {
+  margin: 0;
+  color: var(--color-primary-strong);
+  font-weight: 700;
+}
+
+@media (max-width: 42rem) {
+  .toolbar {
+    align-items: stretch;
+  }
+
+  .toolbar > * {
+    width: 100%;
+  }
+}
