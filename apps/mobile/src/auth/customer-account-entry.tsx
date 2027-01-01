@@ -10,6 +10,7 @@ import {
 } from '@maramaralu/domain';
 import type { CustomerAddress, CustomerOrderHistoryEntry } from '@maramaralu/domain';
 import {
+  acceptShopStaffInvitation,
   deleteMyCustomerAddress,
   getCustomerOrderHistory,
   getCustomerShopContact,
@@ -26,7 +27,7 @@ import {
   replaceMobileOrderDraft,
 } from '../features/orders/order-draft-storage';
 import { useLanguage } from '../i18n/language-provider';
-import { getNativeSupabaseEnv } from '../lib/supabase/public-env';
+import { useShopSelection } from '../shop/shop-selection-provider';
 import { colors, radii, spacing, typography } from '../theme/tokens';
 
 interface AddressFormState {
@@ -70,8 +71,9 @@ function addressFormFrom(address: CustomerAddress): AddressFormState {
 export function CustomerAccountEntry() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { client, profile, status, user, refresh } = useAuth();
+  const { client, pendingMemberships, profile, status, user, refresh } = useAuth();
   const { locale } = useLanguage();
+  const { shops, selectedShopId, isLoading: storesLoading } = useShopSelection();
   const [shopId, setShopId] = useState<string | null>(null);
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
   const [orders, setOrders] = useState<CustomerOrderHistoryEntry[]>([]);
@@ -83,6 +85,7 @@ export function CustomerAccountEntry() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savingAddress, setSavingAddress] = useState(false);
+  const [acceptingShopId, setAcceptingShopId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
@@ -94,6 +97,7 @@ export function CustomerAccountEntry() {
   }, [profile]);
 
   const loadAccount = useCallback(async () => {
+    if (storesLoading) return;
     if (status === 'loading') return;
     if (status !== 'authenticated' || !client || !profile) {
       setLoading(false);
@@ -104,14 +108,13 @@ export function CustomerAccountEntry() {
     setLoading(true);
     setError(null);
     try {
-      const defaultShopId = getNativeSupabaseEnv().defaultShopId;
-      if (!defaultShopId) throw new Error(t('catalog.shopNotConfigured'));
+      if (!selectedShopId) throw new Error(t('catalog.shopNotConfigured'));
       const [addressRows, history, contact] = await Promise.all([
-        getMyCustomerAddresses(client, defaultShopId),
-        getCustomerOrderHistory(client, { shopId: defaultShopId, limit: 50 }),
-        getCustomerShopContact(client, defaultShopId),
+        getMyCustomerAddresses(client, selectedShopId),
+        getCustomerOrderHistory(client, { shopId: selectedShopId, limit: 50 }),
+        getCustomerShopContact(client, selectedShopId),
       ]);
-      setShopId(defaultShopId);
+      setShopId(selectedShopId);
       setAddresses(addressRows);
       setOrders(history.orders);
       setSupportPhone(contact?.supportPhone ?? null);
@@ -120,7 +123,7 @@ export function CustomerAccountEntry() {
     } finally {
       setLoading(false);
     }
-  }, [client, profile, status, t]);
+  }, [client, profile, selectedShopId, status, storesLoading, t]);
 
   useEffect(() => {
     void loadAccount();
@@ -269,6 +272,21 @@ export function CustomerAccountEntry() {
     router.replace('/sign-in');
   }
 
+  async function acceptInvitation(invitedShopId: string) {
+    if (!client) return;
+    setAcceptingShopId(invitedShopId);
+    setError(null);
+    try {
+      await acceptShopStaffInvitation(client, invitedShopId);
+      await refresh();
+      router.replace('/staff');
+    } catch (acceptError) {
+      setError(acceptError instanceof Error ? acceptError.message : t('validation.generic'));
+    } finally {
+      setAcceptingShopId(null);
+    }
+  }
+
   if (loading) return <LoadingState label={t('customerProfile.loading')} />;
 
   return (
@@ -293,6 +311,34 @@ export function CustomerAccountEntry() {
           <Text accessibilityLiveRegion="polite" style={styles.notice}>
             {notice}
           </Text>
+        ) : null}
+        {pendingMemberships.length > 0 ? (
+          <View style={styles.section}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              {t('auth.invitePending')}
+            </Text>
+            {pendingMemberships.map((membership) => {
+              const shop = shops.find(({ id }) => id === membership.shopId);
+              return (
+                <View key={membership.shopId} style={styles.row}>
+                  <Text style={styles.muted}>
+                    {shop?.name ?? t('tenant.shopLabel')}
+                    {shop?.city ? ` · ${shop.city}` : ''}
+                  </Text>
+                  <Button
+                    label={
+                      acceptingShopId === membership.shopId
+                        ? t('auth.loading')
+                        : t('tenant.acceptInvitation')
+                    }
+                    variant="secondary"
+                    disabled={acceptingShopId !== null || membership.role !== 'staff'}
+                    onPress={() => void acceptInvitation(membership.shopId)}
+                  />
+                </View>
+              );
+            })}
+          </View>
         ) : null}
 
         <View style={styles.section}>
@@ -545,6 +591,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   sectionTitle: { color: colors.text, fontSize: typography.subheading, fontWeight: '700' },
+  row: { gap: spacing.sm },
   cardTitle: { color: colors.text, fontSize: typography.body, fontWeight: '700' },
   body: { color: colors.text, fontSize: typography.body },
   muted: { color: colors.muted, fontSize: typography.body },

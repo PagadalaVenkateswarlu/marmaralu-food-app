@@ -14,6 +14,10 @@ export default function UpdatePasswordPage() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const passwordToggleLabels = {
+    show: t('auth.showPassword'),
+    hide: t('auth.hidePassword'),
+  };
 
   async function updatePassword() {
     setError(null);
@@ -44,6 +48,7 @@ export default function UpdatePasswordPage() {
         <h1 id="password-heading">{t('auth.updatePassword')}</h1>
         <TextInput
           id="new-password"
+          name="new-password"
           type="password"
           autoComplete="new-password"
           minLength={8}
@@ -51,6 +56,7 @@ export default function UpdatePasswordPage() {
           value={password}
           onChange={(event) => setPassword(event.currentTarget.value)}
           label={t('auth.password')}
+          passwordToggleLabels={passwordToggleLabels}
         />
         <Button type="button" disabled={busy} onClick={() => void updatePassword()}>
           {busy ? t('auth.loading') : t('auth.updatePassword')}

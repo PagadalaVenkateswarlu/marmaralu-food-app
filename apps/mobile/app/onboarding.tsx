@@ -9,7 +9,7 @@ import { saveMyProfile } from '@maramaralu/supabase';
 import { Button, TextInputField } from '../src/components/ui';
 import { useAuth } from '../src/auth/auth-provider';
 import { useLanguage } from '../src/i18n/language-provider';
-import { getNativeSupabaseEnv } from '../src/lib/supabase/public-env';
+import { useShopSelection } from '../src/shop/shop-selection-provider';
 import { colors, spacing, typography } from '../src/theme/tokens';
 
 export default function OnboardingScreen() {
@@ -17,6 +17,7 @@ export default function OnboardingScreen() {
   const router = useRouter();
   const { client, profile, role, status, user, refresh } = useAuth();
   const { locale } = useLanguage();
+  const { selectedShopId } = useShopSelection();
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [addressLine1, setAddressLine1] = useState('');
@@ -40,22 +41,10 @@ export default function OnboardingScreen() {
   async function submitProfile() {
     setError(null);
     const hasAddress = addressLine1.trim().length > 0;
-    let defaultShopId: string | undefined;
-    if (hasAddress) {
-      try {
-        defaultShopId = getNativeSupabaseEnv().defaultShopId;
-      } catch (configurationError) {
-        setError(
-          configurationError instanceof Error
-            ? configurationError.message
-            : t('validation.generic'),
-        );
-        return;
-      }
-      if (!defaultShopId) {
-        setError(t('auth.shopAddressUnavailable'));
-        return;
-      }
+    const selectedAddressShopId = selectedShopId ?? undefined;
+    if (hasAddress && !selectedAddressShopId) {
+      setError(t('auth.shopAddressUnavailable'));
+      return;
     }
 
     if (!client || !user) {
@@ -91,7 +80,7 @@ export default function OnboardingScreen() {
 
     setBusy(true);
     try {
-      await saveMyProfile(client, parsed.data, defaultShopId);
+      await saveMyProfile(client, parsed.data, selectedAddressShopId);
       await refresh();
       router.replace('/account');
     } catch (saveError) {

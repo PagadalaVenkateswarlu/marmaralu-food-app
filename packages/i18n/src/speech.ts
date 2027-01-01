@@ -1,4 +1,4 @@
-export type SpeechLocale = 'te' | 'en' | 'hi';
+export type SpeechLocale = 'te' | 'en' | 'hi' | 'or' | 'bn';
 
 export interface SpeechProvider {
   speak(input: {
@@ -12,14 +12,31 @@ export interface SpeechProvider {
 }
 
 export function localeToSpeechLocale(locale: string): SpeechLocale {
-  if (locale === 'en' || locale === 'hi') return locale;
-  return 'te';
+  switch (locale) {
+    case 'en':
+    case 'hi':
+    case 'or':
+    case 'bn':
+    case 'te':
+      return locale;
+    default:
+      return 'te';
+  }
 }
 
 export function localeToSpeechTag(locale: SpeechLocale): string {
-  if (locale === 'te') return 'te-IN';
-  if (locale === 'hi') return 'hi-IN';
-  return 'en-US';
+  switch (locale) {
+    case 'te':
+      return 'te-IN';
+    case 'en':
+      return 'en-US';
+    case 'hi':
+      return 'hi-IN';
+    case 'or':
+      return 'or-IN';
+    case 'bn':
+      return 'bn-IN';
+  }
 }
 
 interface BrowserUtterance {

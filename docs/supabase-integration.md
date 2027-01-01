@@ -37,8 +37,8 @@ replace its placeholders using the Supabase project's **Connect** dialog.
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Web browser, server client and Next.js Proxy | Public/client-safe publishable key; validator rejects non-publishable key prefixes |
 | `EXPO_PUBLIC_SUPABASE_URL`             | Expo native client                           | Public/client-safe project URL                                                     |
 | `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Expo native client                           | Public/client-safe publishable key; validator rejects non-publishable key prefixes |
-| `NEXT_PUBLIC_DEFAULT_SHOP_ID`          | Web catalogue and onboarding                 | Optional public shop UUID; required to load the shop catalogue                     |
-| `EXPO_PUBLIC_DEFAULT_SHOP_ID`          | Expo catalogue and onboarding                | Optional public shop UUID; required to load the shop catalogue                     |
+| `NEXT_PUBLIC_DEFAULT_SHOP_ID`          | Web store selection and onboarding           | Optional public first-pilot fallback shop UUID                                     |
+| `EXPO_PUBLIC_DEFAULT_SHOP_ID`          | Expo store selection and onboarding          | Optional public first-pilot fallback shop UUID                                     |
 
 No service-role key,
 secret API key, Azure credential or payment secret is read by these clients.
@@ -53,13 +53,19 @@ all access through the policies in
 
 ## Customer catalogue
 
-The customer catalogue reads active categories, products, and selling units
-through the public Supabase client under their existing RLS policies. Configure
-the public default shop UUID above after creating a shop row. Product and
+The customer selects a store from the public store directory on the web or
+mobile app. The selection is saved on that device; the optional default shop
+UUID is only an initial fallback for a first pilot and is not required to load
+the directory. The directory uses `shop_settings`, so apply the
+multi-tenant-onboarding migration before enabling customer selection. The
+customer catalogue reads active categories, products, and selling units for
+the selected shop through the public Supabase client under their existing RLS
+policies. Product and
 category translations are stored in the `localized_content` JSONB fields,
 selling-unit translations in `localized_names`, and optional product images as
-HTTPS URLs in `image_url`. Staff should supply reviewed Telugu, English, or
-Hindi labels; missing locale values fall back to the product's base name.
+HTTPS URLs in `image_url`. Staff should supply reviewed Telugu, English,
+Hindi, Odia or Bengali labels; missing locale values fall back to the
+product's base name.
 
 Customers never query `inventory_balances`. The
 `get_public_product_availability` RPC returns only `available`, `low_stock`,
@@ -201,11 +207,12 @@ screen use the shared typed repository and format event times in
 ## Owner/staff inventory
 
 The responsive web inventory workspace is available at `/owner/inventory` and
-`/staff/inventory`. It uses
+`/staff/inventory`. It uses the selected shop from the authenticated user's
+authorized memberships, not a global default shop ID. It uses
 [`packages/supabase/src/inventory-repository.ts`](../packages/supabase/src/inventory-repository.ts)
-for typed reads and validated writes. The web app uses the existing
-`NEXT_PUBLIC_DEFAULT_SHOP_ID`; it does not need a new secret or environment
-variable.
+for typed reads and validated writes. `NEXT_PUBLIC_DEFAULT_SHOP_ID` remains an
+optional initial fallback only; it does not grant access or define a user's
+authorized shops.
 
 The workspace checks `is_shop_owner` and the scoped `view_inventory` /
 `manage_inventory` permissions before showing inventory data or write controls.
@@ -330,14 +337,17 @@ no credentials or project identifiers are stored in this repository.
   leaves SMS disabled; a real SMS provider must be configured in Supabase Auth
   before OTP delivery works. The client surfaces provider/network errors and
   does not bypass verification.
-- Staff and owners use email/password sign-in only. There is no public
-  privileged sign-up UI. Provision accounts through Supabase Auth invitations
-  or a trusted administrator, and ensure the profile and membership exist
-  before their first email/password session. A customer without an active
-  staff/owner membership can create a profile only when the submitted phone
-  matches the verified Auth phone claim. Assign shop memberships through a
-  trusted operator until the owner-facing membership management UI exists. A
-  profile never grants staff/owner access by itself.
+- Email/password and configured Google, Facebook, and X (Twitter) OAuth are
+  available from the web auth page. Configure each provider in Supabase Auth;
+  provider secrets belong in Supabase, never in browser environment variables.
+  OAuth signup creates an ordinary account and does not grant staff or owner
+  access. Owners apply through `/business/apply`; a trusted operator reviews
+  and approves each application. Owners manage staff invitations at
+  `/owner/staff`, and staff accept from `/account`. A profile never grants
+  staff/owner access by itself.
+- Customers created through email or social signup must verify a phone number
+  during onboarding. The `save_my_profile` operation accepts a customer phone
+  only when it matches the verified Auth phone claim.
 - Role navigation resolves active `shop_memberships` rows through the
   authenticated Supabase client. Next.js protected layouts and the Expo route
   gate are convenience boundaries; RLS remains authoritative.
@@ -345,15 +355,27 @@ no credentials or project identifiers are stored in this repository.
   caller's `auth.uid()`, is executable only by `authenticated`, and saves the
   user profile, optional shop customer record and optional default address in
   one transaction without bypassing RLS.
-- Set `NEXT_PUBLIC_DEFAULT_SHOP_ID` or `EXPO_PUBLIC_DEFAULT_SHOP_ID` only after
-  a shop row exists. These values are public identifiers, not credentials.
-  Onboarding works without them when no address is supplied.
+- `NEXT_PUBLIC_DEFAULT_SHOP_ID` and `EXPO_PUBLIC_DEFAULT_SHOP_ID` are optional
+  public fallback identifiers for the first pilot, not tenant configuration
+  or authorization. Store selection and authorized memberships determine the
+  active shop.
 - Add the deployed web callback URL and mobile deep-link scheme to Supabase
   Auth's redirect allowlist. The local `supabase/config.jsonc` includes the
-  local web callback and `sri-lakshmi-mudi-mill://` scheme.
+  local web callback on ports 3000 and 3002 and the
+  `maramaralu-business-suite://` scheme. For OAuth, register the Supabase project's
+  `/auth/v1/callback` URL with each identity provider, and allow the app's
+  `/auth/callback` URL in Supabase Auth redirect settings.
 - Configure email SMTP and phone/SMS provider settings in Supabase Auth.
   Keep provider credentials in Supabase's secret configuration, never in app
   environment variables or bundles.
+- Odia (`or`) and Bengali (`bn`) are valid profile/catalogue language codes.
+  Apply the `20270101120000_add_odia_bengali_languages.sql` migration before
+  saving either preference to a remote database.
+- The full web and Vercel setup checklist, including environment-variable
+  names, OAuth callback URLs, OTP/SMTP setup and preview/prod isolation, is in
+  [`deployment.md`](./deployment.md). Multi-business migration, owner
+  approval, staff invitation and shared app release steps are in
+  [`multi-tenant-onboarding.md`](./multi-tenant-onboarding.md).
 
 Run the checked-in database RLS integration tests after Docker is running:
 

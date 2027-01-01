@@ -12,6 +12,44 @@
   gap: var(--space-3);
 }
 
+.toolbarActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.liveStatus {
+  display: grid;
+  gap: 0.15rem;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.liveStatusLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.liveStatusDot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--color-warning);
+}
+
+.liveStatus[data-state='live'] .liveStatusDot {
+  background: var(--color-primary);
+}
+
+.lastUpdated {
+  font-size: 0.72rem;
+}
+
 .toolbar h1,
 .activity h2,
 .entry h3 {
@@ -38,6 +76,13 @@
   background: var(--color-surface);
 }
 
+.totals .netSummary {
+  grid-column: 1 / -1;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
+  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
+}
+
 .totals dt {
   color: var(--color-muted);
   font-size: var(--font-size-sm);
@@ -50,8 +95,33 @@
   overflow-wrap: anywhere;
 }
 
+.netSummary dd {
+  margin-top: var(--space-2);
+  color: var(--color-primary-strong);
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+}
+
+.netSummary dd small {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
 .activity {
   display: grid;
+  gap: var(--space-3);
+}
+
+.activityHeading h2 {
+  margin: 0;
+}
+
+.activityFilters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.45fr);
+  align-items: end;
   gap: var(--space-3);
 }
 
@@ -148,5 +218,13 @@
 
   .toolbar > * {
     width: 100%;
+  }
+
+  .toolbarActions {
+    justify-content: space-between;
+  }
+
+  .activityFilters {
+    grid-template-columns: 1fr;
   }
 }

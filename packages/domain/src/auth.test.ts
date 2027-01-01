@@ -39,6 +39,14 @@ test('profile input validates phone, locale, and shop-scoped optional address', 
     SaveMyProfileInputSchema.safeParse({ ...profile, fallbackLanguages: ['te'] }).success,
     false,
   );
+  assert.equal(
+    SaveMyProfileInputSchema.safeParse({
+      ...profile,
+      preferredLanguage: 'or',
+      fallbackLanguages: ['bn'],
+    }).success,
+    true,
+  );
 });
 
 test('active shop roles determine access; profile-supplied roles are not accepted', () => {
@@ -48,6 +56,8 @@ test('active shop roles determine access; profile-supplied roles are not accepte
 
   assert.equal(canAccessProtectedArea(null, 'account'), false);
   assert.equal(canAccessProtectedArea('customer', 'account'), true);
+  assert.equal(canAccessProtectedArea('staff', 'account'), false);
+  assert.equal(canAccessProtectedArea('owner', 'account'), false);
   assert.equal(canAccessProtectedArea('customer', 'orders'), true);
   assert.equal(canAccessProtectedArea('customer', 'staff'), false);
   assert.equal(canAccessProtectedArea('staff', 'staff'), true);

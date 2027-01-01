@@ -5,6 +5,7 @@ import { getPreferredLanguage, setPreferredLanguage } from '@maramaralu/supabase
 import type { ProfileLocalePreferenceStore } from '@maramaralu/i18n';
 
 import { LanguageProvider } from '../i18n/language-provider';
+import { ShopSelectionProvider } from '../shop/shop-selection-provider';
 import { AuthProvider, useAuth } from './auth-provider';
 import { NotificationProvider } from './notification-provider';
 import { initSentry } from '../sentry';
@@ -41,9 +42,11 @@ function AuthenticatedLanguageProvider({ children }: { children: ReactNode }) {
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <AuthProvider>
-      <AuthenticatedLanguageProvider>
-        <NotificationProvider>{children}</NotificationProvider>
-      </AuthenticatedLanguageProvider>
+      <ShopSelectionProvider>
+        <AuthenticatedLanguageProvider>
+          <NotificationProvider>{children}</NotificationProvider>
+        </AuthenticatedLanguageProvider>
+      </ShopSelectionProvider>
     </AuthProvider>
   );
 }

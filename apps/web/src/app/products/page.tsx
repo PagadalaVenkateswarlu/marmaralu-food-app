@@ -24,12 +24,19 @@ import {
 } from '../../components/ui';
 import { useLanguage } from '../../i18n/language-provider';
 import { createWebSupabaseBrowserClient } from '../../lib/supabase/client';
-import { getWebSupabaseEnv } from '../../lib/supabase/public-env';
+import { useShopSelection } from '../../shop/shop-selection-provider';
 import type { ProductCategory } from '@maramaralu/domain';
 
 export default function ProductsPage() {
   const { t } = useTranslation();
   const { locale } = useLanguage();
+  const {
+    shops,
+    selectedShopId,
+    isLoading: storesLoading,
+    error: storesError,
+    selectShop,
+  } = useShopSelection();
   const [shopId, setShopId] = useState<string | null>(null);
   const [clientReady, setClientReady] = useState(false);
   const [categories, setCategories] = useState<ProductCategory[]>([]);
@@ -45,16 +52,18 @@ export default function ProductsPage() {
 
   useEffect(() => {
     try {
-      const { defaultShopId } = getWebSupabaseEnv();
-      if (!defaultShopId) throw new Error(t('catalog.shopNotConfigured'));
       createWebSupabaseBrowserClient();
-      setShopId(defaultShopId);
-      setClientReady(true);
+      setShopId(selectedShopId);
+      setClientReady(!storesLoading);
+      setError(
+        storesError ??
+          (!selectedShopId && !storesLoading ? t('catalog.shopNotConfigured') : null),
+      );
     } catch (initError) {
       setError(initError instanceof Error ? initError.message : t('validation.generic'));
       setClientReady(true);
     }
-  }, [t]);
+  }, [selectedShopId, storesError, storesLoading, t]);
 
   useEffect(() => {
     if (!shopId) return;
@@ -111,6 +120,26 @@ export default function ProductsPage() {
       <header className="ds-page-header">
         <p className="ds-eyebrow">{t('app.welcome')}</p>
         <h1>{t('catalog.title')}</h1>
+        {shops.length > 1 ? (
+          <label className="shop-selector">
+            <span>{t('tenant.shopLabel')}</span>
+            <select
+              aria-label={t('tenant.chooseShop')}
+              value={selectedShopId ?? ''}
+              onChange={(event) => {
+                selectShop(event.currentTarget.value);
+                setPage(1);
+              }}
+            >
+              {!selectedShopId ? <option value="">{t('tenant.chooseShop')}</option> : null}
+              {shops.map((shop) => (
+                <option key={shop.id} value={shop.id}>
+                  {shop.city ? `${shop.name} · ${shop.city}` : shop.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         <Button
           variant="secondary"
           disabled={loading}

@@ -11,18 +11,23 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@heroicons/react": "2.2.0",
     "@livekit/components-react": "^2.9.26",
+    "@maramaralu/domain": "workspace:*",
     "@maramaralu/i18n": "workspace:*",
     "@maramaralu/supabase": "workspace:*",
     "@sentry/nextjs": "^11.30.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.121.0",
     "i18next": "27.2.17",
+    "libphonenumber-js": "1.13.19",
     "livekit-client": "^2.26.3",
     "next": "16.5.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-i18next": "18.0.5"
+    "react-i18next": "18.0.5",
+    "simple-icons": "16.42.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

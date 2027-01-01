@@ -7,8 +7,8 @@ import { AppProviders } from '../auth/app-providers';
 import { PwaRegister } from '../components/pwa-register';
 
 export const metadata: Metadata = {
-  title: 'Sri Lakshmi Mudi Mill',
-  description: 'Sri Lakshmi Mudi Mill customer ordering and shop management',
+  title: 'Maramaralu Business Suite',
+  description: 'Choose a local store, place orders and manage your business.',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: '/icons/icon-192.svg',
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#176b45',
+  themeColor: '#0f766e',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

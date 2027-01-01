@@ -75,11 +75,11 @@
     },
 
     "seed": {
-      // Enable only after a checked-in, non-production seed file is added.
-      "enabled": false,
+      // The seed is explicitly local-development data and must not be used in production.
+      "enabled": true,
       // Specifies an ordered list of seed files to load during db reset.
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-      "sql_paths": [],
+      "sql_paths": ["./seeds/dev_seed.sql"],
     },
 
     "network_restrictions": {
@@ -192,8 +192,10 @@
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
     "additional_redirect_urls": [
       "http://127.0.0.1:3000/**",
+      "http://127.0.0.1:3002/**",
       "http://localhost:3000/**",
-      "sri-lakshmi-mudi-mill://**",
+      "http://localhost:3002/**",
+      "maramaralu-business-suite://**",
     ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,

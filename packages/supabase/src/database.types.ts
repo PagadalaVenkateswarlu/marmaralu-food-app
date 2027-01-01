@@ -7,7 +7,7 @@ type Table<Row, Insert, Update> = {
   Relationships: [];
 };
 
-type LanguageCode = 'te' | 'en' | 'hi' | 'ta' | 'kn' | 'ml';
+type LanguageCode = 'te' | 'en' | 'hi' | 'ta' | 'kn' | 'ml' | 'or' | 'bn';
 type UserRole = 'customer' | 'staff' | 'owner';
 type MembershipStatus = 'invited' | 'active' | 'suspended';
 type ProductBaseUnit = 'gram' | 'piece';
@@ -276,6 +276,7 @@ export type Database = {
           id: string;
           shop_id: string;
           store_name: string;
+          store_city: string;
           default_language: LanguageCode;
           supported_languages: LanguageCode[];
           currency: 'INR';
@@ -293,6 +294,7 @@ export type Database = {
           id?: string;
           shop_id: string;
           store_name: string;
+          store_city?: string;
           default_language?: LanguageCode;
           supported_languages?: LanguageCode[];
           currency?: 'INR';
@@ -308,6 +310,7 @@ export type Database = {
         },
         {
           store_name?: string;
+          store_city?: string;
           default_language?: LanguageCode;
           supported_languages?: LanguageCode[];
           currency?: 'INR';
@@ -320,6 +323,23 @@ export type Database = {
           support_phone?: string | null;
           updated_at?: string;
         }
+      >;
+      shop_owner_applications: Table<
+        {
+          id: string;
+          user_id: string;
+          store_name: string;
+          store_city: string;
+          support_phone: string | null;
+          status: 'pending' | 'approved' | 'rejected';
+          shop_id: string | null;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        },
+        Record<string, never>,
+        Record<string, never>
       >;
       user_profiles: Table<
         {
@@ -1325,6 +1345,26 @@ export type Database = {
       };
       suspend_shop_staff: {
         Args: { p_shop_id: string; p_membership_id: string };
+        Returns: Json;
+      };
+      accept_shop_staff_invitation: {
+        Args: { p_shop_id: string };
+        Returns: Json;
+      };
+      submit_shop_owner_application: {
+        Args: {
+          p_store_name: string;
+          p_store_city: string;
+          p_support_phone?: string | null;
+        };
+        Returns: string;
+      };
+      approve_shop_owner_application: {
+        Args: { p_application_id: string };
+        Returns: Json;
+      };
+      reject_shop_owner_application: {
+        Args: { p_application_id: string };
         Returns: Json;
       };
       get_inventory_movements: {

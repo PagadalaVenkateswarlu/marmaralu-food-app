@@ -7,14 +7,18 @@ import {
   localeToSpeechTag,
 } from './speech.ts';
 
-test('voice guidance selects Telugu default, English and Hindi speech locales', () => {
+test('voice guidance selects Telugu, English, Hindi, Odia and Bengali speech locales', () => {
   assert.equal(localeToSpeechLocale('te'), 'te');
   assert.equal(localeToSpeechLocale('en'), 'en');
   assert.equal(localeToSpeechLocale('hi'), 'hi');
+  assert.equal(localeToSpeechLocale('or'), 'or');
+  assert.equal(localeToSpeechLocale('bn'), 'bn');
   assert.equal(localeToSpeechLocale('unknown'), 'te');
   assert.equal(localeToSpeechTag('te'), 'te-IN');
   assert.equal(localeToSpeechTag('en'), 'en-US');
   assert.equal(localeToSpeechTag('hi'), 'hi-IN');
+  assert.equal(localeToSpeechTag('or'), 'or-IN');
+  assert.equal(localeToSpeechTag('bn'), 'bn-IN');
 });
 
 test('mock speech provider falls back gracefully when a voice is unavailable', async () => {

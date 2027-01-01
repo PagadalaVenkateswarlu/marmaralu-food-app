@@ -4,7 +4,7 @@ export const IdentifierSchema = z.string().uuid();
 export const IdempotencyKeySchema = z.string().uuid();
 
 export const UserRoleSchema = z.enum(['customer', 'staff', 'owner']);
-export const LanguageCodeSchema = z.enum(['te', 'en', 'hi', 'ta', 'kn', 'ml']);
+export const LanguageCodeSchema = z.enum(['te', 'en', 'hi', 'ta', 'kn', 'ml', 'or', 'bn']);
 export const CanonicalBaseUnitSchema = z.enum(['gram', 'piece']);
 
 export const PhoneNumberSchema = z

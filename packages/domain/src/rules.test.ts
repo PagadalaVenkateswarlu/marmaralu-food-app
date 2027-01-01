@@ -391,6 +391,14 @@ test('uses localized product labels with language and base-name fallbacks', () =
     name: 'Flattened rice',
     description: 'Rice flakes',
   });
+  assert.deepEqual(getLocalizedProductContent(product, 'or'), {
+    name: 'Flattened rice',
+    description: 'Rice flakes',
+  });
+  assert.deepEqual(getLocalizedProductContent(product, 'bn'), {
+    name: 'Flattened rice',
+    description: 'Rice flakes',
+  });
 });
 
 test('formats and parses INR amounts without using floating-point storage', () => {

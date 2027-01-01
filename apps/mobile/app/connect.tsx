@@ -31,7 +31,7 @@ import {
 
 import { useAuth } from '../src/auth/auth-provider';
 import { useLanguage } from '../src/i18n/language-provider';
-import { getNativeSupabaseEnv } from '../src/lib/supabase/public-env';
+import { useShopSelection } from '../src/shop/shop-selection-provider';
 import { registerGlobals } from '@livekit/react-native';
 import { Room, RoomEvent } from 'livekit-client';
 
@@ -55,6 +55,7 @@ function VoicePlayer({ url }: { url: string }) {
 export default function ConnectScreen() {
   const { client, user } = useAuth();
   const { locale } = useLanguage();
+  const { selectedShopId } = useShopSelection();
   const [conversations, setConversations] = useState<ConversationView[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessageView[]>([]);
@@ -70,6 +71,7 @@ export default function ConnectScreen() {
   const [listeningLocale, setListeningLocale] = useState<'te-IN' | 'en-US' | 'hi-IN'>('en-US');
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(recorder);
+  const voiceLocaleRef = useRef<'te' | 'en' | 'hi' | null>(null);
 
   const load = useCallback(async () => {
     if (!client) return;
@@ -212,18 +214,29 @@ export default function ConnectScreen() {
 
   async function startVoiceRecording() {
     if (!client || !selectedId) return;
+    if (locale !== 'te' && locale !== 'en' && locale !== 'hi') {
+      setError('Voice recording is currently available in Telugu, English, and Hindi.');
+      return;
+    }
     const permission = await requestRecordingPermissionsAsync();
     if (!permission.granted) {
       setError('Microphone permission is required to record a voice message.');
       return;
     }
+    voiceLocaleRef.current = locale;
     await recorder.prepareToRecordAsync();
     recorder.record();
   }
 
   async function stopVoiceRecording() {
     if (!client || !selectedId) return;
+    const voiceLocale = voiceLocaleRef.current;
+    if (!voiceLocale) {
+      setError('Voice recording language is unavailable.');
+      return;
+    }
     await recorder.stop();
+    voiceLocaleRef.current = null;
     const uri = recorder.uri;
     const durationMs = Math.round(recorder.currentTime * 1000);
     if (!uri) {
@@ -239,7 +252,7 @@ export default function ConnectScreen() {
       const file = await response.arrayBuffer();
       await createAndUploadVoiceMessage(client, {
         conversationId: selectedId,
-        originalLanguage: locale,
+        originalLanguage: voiceLocale,
         mimeType: 'audio/mp4',
         sizeBytes: file.byteLength,
         durationMs,
@@ -254,10 +267,9 @@ export default function ConnectScreen() {
   async function openConversation() {
     if (!client) return;
     try {
-      const shopId = getNativeSupabaseEnv().defaultShopId;
-      if (!shopId) throw new Error('Shop is not configured.');
+      if (!selectedShopId) throw new Error('Choose a store before contacting support.');
       const conversationId = await openSupportConversation(client, {
-        shopId,
+        shopId: selectedShopId,
         originalText: openDraft,
         originalLanguage: locale,
       });

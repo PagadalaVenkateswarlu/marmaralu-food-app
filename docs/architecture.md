@@ -1,6 +1,10 @@
 # Maramaralu Business Suite — Architecture
 
-The initial store instance is **Sri Lakshmi Mudi Mill**. The suite name remains the platform/project name.
+The initial store instance is **Sri Lakshmi Mudi Mill**. Maramaralu Business
+Suite is the platform name: publish one shared customer app where customers
+select a store, while each owner and staff member uses the web dashboard for
+their authorized shops. The pilot default shop UUID is only a selection
+fallback, not a multi-business boundary.
 
 ## Product surfaces
 

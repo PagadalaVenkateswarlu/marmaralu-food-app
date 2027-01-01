@@ -8,9 +8,18 @@ import {
 } from './notification-adapters.ts';
 
 test('notification templates resolve reviewed launch-locale text', () => {
-  assert.equal(resolveNotificationTemplate('te', 'order_status_ready').body, 'మీ ఆర్డర్ తీసుకోవడానికి సిద్ధంగా ఉంది.');
+  assert.equal(
+    resolveNotificationTemplate('en', 'order_requested_staff').title,
+    'New order received',
+  );
+  assert.equal(
+    resolveNotificationTemplate('te', 'order_status_ready').body,
+    'మీ ఆర్డర్ తీసుకోవడానికి సిద్ధంగా ఉంది.',
+  );
   assert.equal(resolveNotificationTemplate('en', 'payment_received').title, 'Payment recorded');
   assert.equal(resolveNotificationTemplate('hi', 'low_stock').title, 'कम स्टॉक');
+  assert.equal(resolveNotificationTemplate('or', 'order_status_ready').title, 'ଅର୍ଡର ପ୍ରସ୍ତୁତ');
+  assert.equal(resolveNotificationTemplate('bn', 'order_status_ready').title, 'অর্ডার প্রস্তুত');
 });
 
 test('SMS and WhatsApp adapters remain explicit no-op providers', async () => {

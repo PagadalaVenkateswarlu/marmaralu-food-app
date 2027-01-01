@@ -65,6 +65,7 @@ export const ShopSettingsSchema = z
   .object({
     id: IdentifierSchema,
     storeName: z.string().trim().min(1).max(120),
+    storeCity: z.string().trim().max(100).optional(),
     defaultLanguage: LanguageCodeSchema,
     supportedLanguages: z.array(LanguageCodeSchema).min(1).max(6),
     currency: CurrencySchema,
@@ -72,6 +73,34 @@ export const ShopSettingsSchema = z
     supportPhone: PhoneNumberSchema.nullable().optional(),
     pickup: PickupSchedulingSettingsSchema.nullable().optional(),
     updatedAt: UtcTimestampSchema,
+  })
+  .strict()
+  .superRefine((settings, context) => {
+    if (!settings.supportedLanguages.includes(settings.defaultLanguage)) {
+      context.addIssue({
+        code: 'custom',
+        message: 'The default language must be in the supported languages list.',
+        path: ['defaultLanguage'],
+      });
+    }
+    if (new Set(settings.supportedLanguages).size !== settings.supportedLanguages.length) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Supported languages must be unique.',
+        path: ['supportedLanguages'],
+      });
+    }
+  });
+
+export const ShopConfigurationInputSchema = z
+  .object({
+    shopId: IdentifierSchema,
+    storeName: z.string().trim().min(1).max(120),
+    storeCity: z.string().trim().max(100),
+    defaultLanguage: LanguageCodeSchema,
+    supportedLanguages: z.array(LanguageCodeSchema).min(1).max(6),
+    supportPhone: PhoneNumberSchema.nullable(),
+    pickup: PickupSchedulingSettingsSchema.nullable(),
   })
   .strict()
   .superRefine((settings, context) => {
@@ -763,6 +792,7 @@ export const TranslationMetadataSchema = z
 
 export type LanguagePreferences = z.infer<typeof LanguagePreferencesSchema>;
 export type ShopSettings = z.infer<typeof ShopSettingsSchema>;
+export type ShopConfigurationInput = z.infer<typeof ShopConfigurationInputSchema>;
 export type PickupSchedulingSettings = z.infer<typeof PickupSchedulingSettingsSchema>;
 export type UserProfile = z.infer<typeof UserProfileSchema>;
 export type ProductCategory = z.infer<typeof ProductCategorySchema>;

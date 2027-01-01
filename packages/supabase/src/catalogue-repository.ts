@@ -1,6 +1,7 @@
 import {
   CategoryLocalizedContentSchema,
   IdentifierSchema,
+  LanguageCodeSchema,
   LocalizedSellingNamesSchema,
   ProductAvailabilitySchema,
   ProductCategorySchema,
@@ -22,7 +23,7 @@ import type { Database, Json } from './database.types.ts';
 const CatalogQuerySchema = z
   .object({
     shopId: IdentifierSchema,
-    locale: z.enum(['te', 'en', 'hi', 'ta', 'kn', 'ml']),
+    locale: LanguageCodeSchema,
     search: z.string().trim().max(80).optional(),
     categoryId: IdentifierSchema.optional(),
     page: z.number().int().positive().default(1),
@@ -61,6 +62,14 @@ function parseJsonContent<T>(schema: z.ZodType<T>, value: Json, fieldName: strin
     });
   }
   return parsed.data;
+}
+
+function toUtcIso(value: string): string {
+  const timestamp = new Date(value);
+  if (!Number.isFinite(timestamp.getTime())) {
+    throw new Error('Supabase returned an invalid catalogue timestamp.');
+  }
+  return timestamp.toISOString();
 }
 
 function mapCategory(row: {
@@ -120,8 +129,8 @@ function mapProduct(
     sellingUnits,
     isAvailable: row.is_available,
     stockTracked: row.stock_tracked,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    createdAt: toUtcIso(row.created_at),
+    updatedAt: toUtcIso(row.updated_at),
   });
 }
 

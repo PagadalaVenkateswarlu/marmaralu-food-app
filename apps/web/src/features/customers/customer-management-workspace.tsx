@@ -15,11 +15,13 @@ import { formatLocaleCurrency, localeMetadata } from '@maramaralu/i18n';
 import { Button, ErrorState, LoadingState } from '../../components/ui';
 import { useAuth } from '../../auth/auth-provider';
 import { useLanguage } from '../../i18n/language-provider';
-import { getWebSupabaseEnv } from '../../lib/supabase/public-env';
+import { ShopSelector, useScopedShopSelection } from '../../shop/shop-selection-provider';
 
 export function CustomerManagementWorkspace() {
   const { t } = useTranslation();
-  const { client } = useAuth();
+  const { client, memberships } = useAuth();
+  const allowedShopIds = memberships.map((membership) => membership.shopId);
+  const { selectedShopId } = useScopedShopSelection(allowedShopIds);
   const { locale } = useLanguage();
   const [customers, setCustomers] = useState<CustomerDirectoryEntry[]>([]);
   const [selected, setSelected] = useState<ShopCustomerHistoryResponse | null>(null);
@@ -34,18 +36,17 @@ export function CustomerManagementWorkspace() {
   const loadCustomer = useCallback(
     async (customerId: string) => {
       if (!client) throw new Error(t('validation.generic'));
-      const shopId = getWebSupabaseEnv().defaultShopId;
-      if (!shopId) throw new Error(t('customerProfile.loadError'));
+      if (!selectedShopId) throw new Error(t('customerProfile.loadError'));
       setNotice(null);
       setDetailLoading(true);
       setError(null);
       try {
-        setSelected(await getShopCustomerHistory(client, shopId, customerId));
+        setSelected(await getShopCustomerHistory(client, selectedShopId, customerId));
       } finally {
         setDetailLoading(false);
       }
     },
-    [client, t],
+    [client, selectedShopId, t],
   );
 
   async function search(event: FormEvent<HTMLFormElement>) {
@@ -59,9 +60,8 @@ export function CustomerManagementWorkspace() {
     setNotice(null);
     setSelected(null);
     try {
-      const shopId = getWebSupabaseEnv().defaultShopId;
-      if (!shopId) throw new Error(t('customerProfile.loadError'));
-      setCustomers(await searchShopCustomers(client, { shopId, query, limit: 30 }));
+      if (!selectedShopId) throw new Error(t('customerProfile.loadError'));
+      setCustomers(await searchShopCustomers(client, { shopId: selectedShopId, query, limit: 30 }));
     } catch (searchError) {
       setCustomers([]);
       setError(searchError instanceof Error ? searchError.message : t('customerProfile.loadError'));
@@ -85,10 +85,9 @@ export function CustomerManagementWorkspace() {
     setError(null);
     setNotice(null);
     try {
-      const shopId = getWebSupabaseEnv().defaultShopId;
-      if (!shopId) throw new Error(t('customerProfile.loadError'));
+      if (!selectedShopId) throw new Error(t('customerProfile.loadError'));
       await addCustomerInternalNote(client, {
-        shopId,
+        shopId: selectedShopId,
         customerId: selected.customer.id,
         note,
       });
@@ -107,6 +106,7 @@ export function CustomerManagementWorkspace() {
       <header className="ds-page-header">
         <p className="ds-eyebrow">{t('auth.staffDashboard')}</p>
         <h1>{t('customerProfile.customerSearch')}</h1>
+        <ShopSelector allowedShopIds={allowedShopIds} />
       </header>
       {error ? (
         <ErrorState

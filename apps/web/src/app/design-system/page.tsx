@@ -37,7 +37,7 @@ export default function DesignSystemPage() {
         <p className="ds-intro">{t('demo.intro')}</p>
         <p className="ds-preview-notice">{t('demo.previewNotice')}</p>
         <p>
-          <Link className="ds-home-link" href="/">
+          <Link className="ds-home-link" href="/auth">
             {t('actions.backToStart')}
           </Link>
         </p>
@@ -48,11 +48,11 @@ export default function DesignSystemPage() {
         <div className="ds-swatch-list">
           <div className="ds-swatch ds-swatch-primary">
             <strong>{t('demo.tokenPrimary')}</strong>
-            <span>#176B45</span>
+            <span>#6652C8</span>
           </div>
           <div className="ds-swatch ds-swatch-accent">
             <strong>{t('demo.tokenAccent')}</strong>
-            <span>#F3C84B</span>
+            <span>#E4A53A</span>
           </div>
           <div className="ds-swatch ds-swatch-surface">
             <strong>{t('demo.tokenSurface')}</strong>
@@ -60,7 +60,7 @@ export default function DesignSystemPage() {
           </div>
           <div className="ds-swatch ds-swatch-background">
             <strong>{t('demo.tokenBackground')}</strong>
-            <span>#F7F8F2</span>
+            <span>#F6F5FB</span>
           </div>
           <div className="ds-swatch ds-swatch-danger">
             <strong>{t('demo.tokenError')}</strong>

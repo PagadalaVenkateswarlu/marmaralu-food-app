@@ -13,6 +13,7 @@ import {
 } from '@maramaralu/domain';
 import type { CustomerOrderHistoryEntry } from '@maramaralu/domain';
 import {
+  acceptShopStaffInvitation,
   deleteMyCustomerAddress,
   getCustomerOrderHistory,
   getCustomerShopContact,
@@ -26,9 +27,9 @@ import { Button, ErrorState, LoadingState } from '../../components/ui';
 import { LanguageSelector } from '../../components/language-selector';
 import { useAuth } from '../../auth/auth-provider';
 import { getWebOrderDraft, replaceWebOrderDraft } from '../../features/orders/order-draft-storage';
-import { getWebSupabaseEnv } from '../../lib/supabase/public-env';
 import type { CustomerAddress } from '@maramaralu/domain';
 import { useLanguage } from '../../i18n/language-provider';
+import { useShopSelection } from '../../shop/shop-selection-provider';
 
 interface AddressFormState {
   label: string;
@@ -73,6 +74,7 @@ export default function AccountPage() {
   const router = useRouter();
   const { client, pendingMemberships, profile, role, status, user, refresh } = useAuth();
   const { locale } = useLanguage();
+  const { shops, selectedShopId, isLoading: storesLoading } = useShopSelection();
   const [shopId, setShopId] = useState<string | null>(null);
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
   const [orders, setOrders] = useState<CustomerOrderHistoryEntry[]>([]);
@@ -84,6 +86,7 @@ export default function AccountPage() {
   const [loading, setLoading] = useState(true);
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingAddress, setSavingAddress] = useState(false);
+  const [acceptingShopId, setAcceptingShopId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
@@ -102,6 +105,7 @@ export default function AccountPage() {
   }, [profile]);
 
   const loadAccount = useCallback(async () => {
+    if (storesLoading) return;
     if (status === 'loading') return;
     if (status !== 'authenticated' || !profile || !client) {
       setLoading(false);
@@ -112,14 +116,13 @@ export default function AccountPage() {
     setLoading(true);
     setError(null);
     try {
-      const defaultShopId = getWebSupabaseEnv().defaultShopId;
-      if (!defaultShopId) throw new Error(t('catalog.shopNotConfigured'));
+      if (!selectedShopId) throw new Error(t('catalog.shopNotConfigured'));
       const [addressRows, history, contact] = await Promise.all([
-        getMyCustomerAddresses(client, defaultShopId),
-        getCustomerOrderHistory(client, { shopId: defaultShopId, limit: 50 }),
-        getCustomerShopContact(client, defaultShopId),
+        getMyCustomerAddresses(client, selectedShopId),
+        getCustomerOrderHistory(client, { shopId: selectedShopId, limit: 50 }),
+        getCustomerShopContact(client, selectedShopId),
       ]);
-      setShopId(defaultShopId);
+      setShopId(selectedShopId);
       setAddresses(addressRows);
       setOrders(history.orders);
       setSupportPhone(contact?.supportPhone ?? null);
@@ -128,7 +131,7 @@ export default function AccountPage() {
     } finally {
       setLoading(false);
     }
-  }, [client, profile, status, t]);
+  }, [client, profile, selectedShopId, status, storesLoading, t]);
 
   useEffect(() => {
     void loadAccount();
@@ -241,6 +244,21 @@ export default function AccountPage() {
     router.replace('/auth');
   }
 
+  async function acceptInvitation(invitedShopId: string) {
+    if (!client) return;
+    setAcceptingShopId(invitedShopId);
+    setError(null);
+    try {
+      await acceptShopStaffInvitation(client, invitedShopId);
+      await refresh();
+      router.replace('/staff');
+    } catch (acceptError) {
+      setError(acceptError instanceof Error ? acceptError.message : t('validation.generic'));
+    } finally {
+      setAcceptingShopId(null);
+    }
+  }
+
   if (loading) return <LoadingState label={t('customerProfile.loading')} />;
   if (error && !profile) {
     return (
@@ -261,10 +279,31 @@ export default function AccountPage() {
         <h1>{t('customerProfile.title')}</h1>
       </header>
       {pendingMemberships.length ? (
-        <p className="ds-preview-notice" role="status">
-          {t('auth.invitePending')}
-        </p>
+        <section className="ds-section ds-stack" aria-labelledby="pending-invitations-heading">
+          <h2 id="pending-invitations-heading">{t('auth.invitePending')}</h2>
+          {pendingMemberships.map((membership) => {
+            const shop = shops.find(({ id }) => id === membership.shopId);
+            return (
+              <div className="ds-row" key={membership.shopId}>
+                <span>{shop?.name ?? t('tenant.shopLabel')}</span>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={acceptingShopId !== null || membership.role !== 'staff'}
+                  onClick={() => void acceptInvitation(membership.shopId)}
+                >
+                  {acceptingShopId === membership.shopId
+                    ? t('auth.loading')
+                    : t('tenant.acceptInvitation')}
+                </Button>
+              </div>
+            );
+          })}
+        </section>
       ) : null}
+      <Link className="ds-home-link" href="/business/apply">
+        {t('tenant.applyForOwnership')}
+      </Link>
       {error ? (
         <p className="ds-error" role="alert">
           {error}

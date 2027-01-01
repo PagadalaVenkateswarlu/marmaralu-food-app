@@ -26,14 +26,20 @@ export function ProductCard({
   return (
     <article className="ds-product-card">
       <div className="ds-product-image">
-        <Image
-          src={image?.src ?? '/images/puffed-rice-placeholder.svg'}
-          alt={image?.alt ?? imagePlaceholderAlt}
-          fill
-          sizes="(max-width: 36rem) 100vw, 22rem"
-          unoptimized
-        />
-        {!image ? <span className="ds-image-caption">{imagePlaceholderCaption}</span> : null}
+        {image ? (
+          <Image
+            src={image.src}
+            alt={image.alt}
+            fill
+            sizes="(max-width: 36rem) 100vw, 22rem"
+            unoptimized
+          />
+        ) : (
+          <div className="ds-photo-placeholder" role="img" aria-label={imagePlaceholderAlt}>
+            <span className="ds-photo-placeholder__icon" aria-hidden="true" />
+            <span>{imagePlaceholderCaption}</span>
+          </div>
+        )}
       </div>
       <div className="ds-product-content">
         <div>

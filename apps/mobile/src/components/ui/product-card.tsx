@@ -29,23 +29,8 @@ function ProductImagePlaceholder({
       accessibilityLabel={accessibilityLabel}
       style={styles.placeholder}
     >
-      <View style={styles.riceBowl}>
-        <View style={styles.riceRow}>
-          <View style={styles.riceGrain} />
-          <View style={styles.riceGrain} />
-          <View style={styles.riceGrain} />
-          <View style={styles.riceGrain} />
-          <View style={styles.riceGrain} />
-        </View>
-        <View style={styles.riceRow}>
-          <View style={styles.riceGrain} />
-          <View style={styles.riceGrain} />
-          <View style={styles.riceGrain} />
-          <View style={styles.riceGrain} />
-        </View>
-        <View style={styles.bowl}>
-          <View style={styles.bowlRim} />
-        </View>
+      <View style={styles.placeholderIcon}>
+        <View style={styles.placeholderLens} />
       </View>
       <Text style={styles.placeholderCaption}>{caption}</Text>
     </View>
@@ -106,57 +91,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    backgroundColor: '#f3ead4',
+    backgroundColor: '#f4f3ee',
   },
-  riceBowl: {
-    width: '70%',
-    height: '70%',
+  placeholderIcon: {
+    width: 44,
+    height: 34,
     alignItems: 'center',
-    justifyContent: 'flex-end',
-    paddingBottom: spacing.md,
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#a9b0a9',
+    borderRadius: 6,
+  },
+  placeholderLens: {
+    width: 13,
+    height: 13,
+    borderWidth: 1.5,
+    borderColor: '#a9b0a9',
     borderRadius: radii.pill,
-    backgroundColor: '#e2c991',
-  },
-  riceRow: {
-    zIndex: 1,
-    flexDirection: 'row',
-    gap: spacing.xs,
-    marginBottom: spacing.xs,
-  },
-  riceGrain: {
-    width: 26,
-    height: 15,
-    borderWidth: 1,
-    borderColor: '#d7c89f',
-    borderRadius: radii.pill,
-    backgroundColor: '#fffdf7',
-  },
-  bowl: {
-    position: 'absolute',
-    bottom: 12,
-    width: '78%',
-    height: '37%',
-    alignItems: 'center',
-    borderBottomRightRadius: radii.large,
-    borderBottomLeftRadius: radii.large,
-    backgroundColor: colors.primary,
-  },
-  bowlRim: {
-    width: '100%',
-    height: 12,
-    borderRadius: radii.pill,
-    backgroundColor: colors.primaryStrong,
   },
   placeholderCaption: {
-    position: 'absolute',
-    right: spacing.sm,
-    bottom: spacing.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surface,
-    color: colors.text,
-    fontSize: 12,
+    color: colors.muted,
+    fontSize: typography.small,
   },
   content: {
     gap: spacing.sm,

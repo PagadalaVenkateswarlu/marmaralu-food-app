@@ -31,7 +31,11 @@ values
 set local role anon;
 
 select extensions.is(
-  (select count(*) from public.products),
+  (
+    select count(*)
+    from public.products
+    where shop_id = '00000000-0000-4000-8000-000000000101'
+  ),
   6::bigint,
   'anonymous users can browse active products'
 );

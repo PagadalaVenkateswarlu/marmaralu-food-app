@@ -25,9 +25,10 @@ import {
   formatLocaleNumber,
   isSupportedLocale,
 } from '@maramaralu/i18n';
+import type { LocaleCode } from '@maramaralu/i18n';
 
 import { useAuth } from '../../auth/auth-provider';
-import { getWebSupabaseEnv } from '../../lib/supabase/public-env';
+import { useScopedShopSelection } from '../../shop/shop-selection-provider';
 import {
   Button,
   ConfirmationDialog,
@@ -39,7 +40,19 @@ import {
 import { CatalogProductEditor } from './catalog-product-editor';
 import styles from './inventory.module.css';
 
-type InventoryTranslate = ReturnType<typeof useTranslation>['t'];
+type InventoryTranslationKey =
+  | 'inventory.purchase'
+  | 'inventory.orderReservation'
+  | 'inventory.orderRelease'
+  | 'inventory.sale'
+  | 'inventory.adjustment'
+  | 'inventory.waste'
+  | 'inventory.damage'
+  | 'inventory.correction'
+  | 'inventory.return'
+  | 'catalog.baseUnit.gram'
+  | 'catalog.baseUnit.piece';
+type InventoryTranslate = (key: InventoryTranslationKey) => unknown;
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Inventory request failed.';
@@ -48,30 +61,30 @@ function errorMessage(error: unknown): string {
 function getReasonLabel(reason: StockMovementReason, translate: InventoryTranslate): string {
   switch (reason) {
     case 'purchase':
-      return translate('inventory.purchase');
+      return String(translate('inventory.purchase'));
     case 'order_reservation':
-      return translate('inventory.orderReservation');
+      return String(translate('inventory.orderReservation'));
     case 'order_release':
-      return translate('inventory.orderRelease');
+      return String(translate('inventory.orderRelease'));
     case 'sale':
-      return translate('inventory.sale');
+      return String(translate('inventory.sale'));
     case 'adjustment':
-      return translate('inventory.adjustment');
+      return String(translate('inventory.adjustment'));
     case 'waste':
-      return translate('inventory.waste');
+      return String(translate('inventory.waste'));
     case 'damage':
-      return translate('inventory.damage');
+      return String(translate('inventory.damage'));
     case 'correction':
-      return translate('inventory.correction');
+      return String(translate('inventory.correction'));
     case 'return':
-      return translate('inventory.return');
+      return String(translate('inventory.return'));
   }
 }
 
 function quantityLabel(
   amount: number,
   baseUnit: 'gram' | 'piece',
-  locale: 'te' | 'en' | 'hi',
+  locale: LocaleCode,
   translate: InventoryTranslate,
 ): string {
   const unitName =
@@ -81,7 +94,10 @@ function quantityLabel(
 
 export function InventoryWorkspace() {
   const { t, i18n } = useTranslation();
-  const { client, status: authStatus } = useAuth();
+  const { client, memberships, status: authStatus } = useAuth();
+  const { selectedShopId } = useScopedShopSelection(
+    memberships.map((membership) => membership.shopId),
+  );
   const locale = isSupportedLocale(i18n.resolvedLanguage) ? i18n.resolvedLanguage : DEFAULT_LOCALE;
   const [shopId, setShopId] = useState<string | null>(null);
   const [configurationError, setConfigurationError] = useState<string | null>(null);
@@ -113,16 +129,14 @@ export function InventoryWorkspace() {
   const [movementNote, setMovementNote] = useState('');
 
   const configureShop = useCallback(() => {
-    try {
-      const { defaultShopId } = getWebSupabaseEnv();
-      if (!defaultShopId) throw new Error(t('inventory.shopNotConfigured'));
-      setShopId(defaultShopId);
-      setConfigurationError(null);
-    } catch (configurationIssue) {
-      setConfigurationError(errorMessage(configurationIssue));
+    if (!selectedShopId) {
+      setConfigurationError(t('inventory.shopNotConfigured'));
       setIsLoading(false);
+      return;
     }
-  }, [t]);
+    setShopId(selectedShopId);
+    setConfigurationError(null);
+  }, [selectedShopId, t]);
 
   useEffect(() => {
     configureShop();

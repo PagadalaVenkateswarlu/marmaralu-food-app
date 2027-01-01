@@ -1,8 +1,10 @@
 import { createInstance } from 'i18next';
 import type { OrderStatus } from '@maramaralu/domain';
+import { bengaliLocale, odiaLocale } from './partial-locales.ts';
+import type { PartialLocaleDictionary } from './partial-locales.ts';
 export * from './speech.ts';
 
-export const SUPPORTED_LOCALES = ['te', 'en', 'hi'] as const;
+export const SUPPORTED_LOCALES = ['te', 'en', 'hi', 'or', 'bn'] as const;
 export type LocaleCode = (typeof SUPPORTED_LOCALES)[number];
 export const DEFAULT_LOCALE: LocaleCode = 'te';
 export const PREFERRED_LOCALE_STORAGE_KEY = 'maramaralu.preferred-locale';
@@ -11,14 +13,17 @@ export const localeMetadata = {
   te: { nativeName: 'తెలుగు', intlLocale: 'te-IN' },
   en: { nativeName: 'English', intlLocale: 'en-IN' },
   hi: { nativeName: 'हिन्दी', intlLocale: 'hi-IN' },
+  or: { nativeName: 'ଓଡ଼ିଆ', intlLocale: 'or-IN' },
+  bn: { nativeName: 'বাংলা', intlLocale: 'bn-IN' },
 } as const satisfies Record<LocaleCode, { nativeName: string; intlLocale: string }>;
 
 export interface LocaleDictionary {
   app: {
     customerOrdering: string;
     welcome: string;
-    webReady: string;
-    mobileReady: string;
+    storefrontHeadline: string;
+    storefrontDescription: string;
+    imageUseNote: string;
   };
   navigation: {
     home: string;
@@ -63,12 +68,15 @@ export interface LocaleDictionary {
   };
   help: {
     productName: string;
+    phoneNumber: string;
     pickupWindow: string;
     language: string;
   };
   orderStatus: Record<OrderStatus, string>;
   accessibility: {
     languageSelector: string;
+    countryCodeSelector: string;
+    themeSelector: string;
     increaseQuantity: string;
     decreaseQuantity: string;
     retry: string;
@@ -82,6 +90,11 @@ export interface LocaleDictionary {
   settings: {
     title: string;
     description: string;
+    theme: string;
+    lightTheme: string;
+    spiceTheme: string;
+    darkTheme: string;
+    themeSaveFailed: string;
     voiceGuidance: string;
     voiceGuidanceEnabled: string;
     voiceGuidanceDisabled: string;
@@ -98,7 +111,22 @@ export interface LocaleDictionary {
     codeSent: string;
     email: string;
     password: string;
+    showPassword: string;
+    hidePassword: string;
     signIn: string;
+    createAccount: string;
+    dontHaveAccount: string;
+    alreadyHaveAccount: string;
+    or: string;
+    socialSignInOrSignUp: string;
+    continueWithProvider: string;
+    signupAccessNote: string;
+    phoneVerificationRequired: string;
+    phoneVerified: string;
+    confirmPassword: string;
+    accountCreated: string;
+    passwordMismatch: string;
+    passwordTooShort: string;
     recoverPassword: string;
     recoverySent: string;
     onboardingTitle: string;
@@ -113,6 +141,7 @@ export interface LocaleDictionary {
     deliveryNotes: string;
     saveProfile: string;
     signOut: string;
+    signOutFailed: string;
     profileSaved: string;
     inviteOnly: string;
     invitePending: string;
@@ -123,8 +152,33 @@ export interface LocaleDictionary {
     updatePassword: string;
     loading: string;
   };
+  tenant: {
+    shopLabel: string;
+    chooseShop: string;
+    applyForOwnership: string;
+    storeName: string;
+    storeCity: string;
+    supportPhone: string;
+    submitApplication: string;
+    applicationSubmitted: string;
+    applicationPending: string;
+    applicationApproved: string;
+    applicationRejected: string;
+    acceptInvitation: string;
+    invitationAccepted: string;
+    pickupEnabled: string;
+    openingTime: string;
+    closingTime: string;
+    pickupDays: string;
+    pickupWindowMinutes: string;
+    minimumAdvanceNotice: string;
+    timezone: string;
+    shopSettings: string;
+  };
   dashboard: {
     title: string;
+    overviewBannerTitle: string;
+    overviewBannerDescription: string;
     paidSalesToday: string;
     requestedOrders: string;
     activeOrders: string;
@@ -136,10 +190,13 @@ export interface LocaleDictionary {
     inventorySummary: string;
     quickActions: string;
     staffAdministration: string;
+    staffNoPermissions: string;
+    staffNoDashboardAccess: string;
     noRecentOrders: string;
     noPickupSchedule: string;
     accessDenied: string;
     notifications: string;
+    signInForNotifications: string;
     markAllRead: string;
     noNotifications: string;
     translationUnavailable: string;
@@ -359,6 +416,17 @@ export interface LocaleDictionary {
     errorTitle: string;
     retry: string;
     refresh: string;
+    live: string;
+    reconnecting: string;
+    lastUpdated: string;
+    searchActivity: string;
+    searchActivityPlaceholder: string;
+    filterActivity: string;
+    allActivity: string;
+    paymentsOnly: string;
+    adjustmentsOnly: string;
+    noMatchingEntries: string;
+    noMatchingEntriesDescription: string;
     empty: string;
     activity: string;
     activityLimit: string;
@@ -580,6 +648,103 @@ export interface LocaleDictionary {
   };
   demo: {
     title: string;
+    workspaceTitle: string;
+    customerArea: string;
+    storeArea: string;
+    whatsappContact: string;
+    whatsappNotConfigured: string;
+    pages: {
+      storefront: { title: string; description: string };
+      cart: { title: string; description: string };
+      myOrders: { title: string; description: string };
+      overview: { title: string; description: string };
+      orders: { title: string; description: string };
+      inventory: { title: string; description: string };
+      customers: { title: string; description: string };
+      feedback: { title: string; description: string };
+      payments: { title: string; description: string };
+      reports: { title: string; description: string };
+      staff: { title: string; description: string };
+      settings: { title: string; description: string };
+    };
+    openWorkspace: string;
+    previewLabel: string;
+    paymentMethods: string;
+    paymentMethodHint: string;
+    paymentSnapshot: string;
+    paymentSnapshotHint: string;
+    paidOrderCount: string;
+    openPaymentCount: string;
+    metricsSummary: string;
+    businessTimeZone: string;
+    statsRange: string;
+    rangeToday: string;
+    rangeYesterday: string;
+    range3Days: string;
+    range7Days: string;
+    range14Days: string;
+    range30Days: string;
+    range90Days: string;
+    range1Year: string;
+    range2Years: string;
+    rangeCustom: string;
+    orderCalendar: string;
+    previousMonth: string;
+    nextMonth: string;
+    noOrdersOnDate: string;
+    footerShop: string;
+    footerManage: string;
+    footerFollowUs: string;
+    dateFrom: string;
+    dateTo: string;
+    paidSales: string;
+    totalSales: string;
+    totalOrders: string;
+    totalSpent: string;
+    rangeError: string;
+    noSalesInRange: string;
+    noOrdersInRange: string;
+    preferenceSaveFailed: string;
+    storeName: string;
+    settingsIntro: string;
+    settingsPreferences: string;
+    storeProfile: string;
+    storeProfileDescription: string;
+    previewWorkspace: string;
+    sampleOrders: string;
+    storeNameSaved: string;
+    ordersCount: string;
+    staffActive: string;
+    staffInactive: string;
+    activateStaff: string;
+    deactivateStaff: string;
+    feedback: string;
+    customerFeedback: string;
+    downloadApp: string;
+    downloadOn: string;
+    getItOn: string;
+    mobileAppComingSoon: string;
+    mobileAppUnavailable: string;
+    averageRating: string;
+    reviewCount: string;
+    ratingBreakdown: string;
+    ratingPrompt: string;
+    ratingChoice: string;
+    writeFeedback: string;
+    feedbackAbout: string;
+    storeFeedback: string;
+    feedbackName: string;
+    feedbackComment: string;
+    feedbackCommentPlaceholder: string;
+    submitFeedback: string;
+    feedbackSubmitted: string;
+    feedbackGuest: string;
+    recentFeedback: string;
+    markReviewed: string;
+    markUnreviewed: string;
+    feedbackStatusNew: string;
+    feedbackStatusReviewed: string;
+    noFeedback: string;
     intro: string;
     previewNotice: string;
     sectionTokens: string;
@@ -631,8 +796,9 @@ const te: LocaleDictionary = {
   app: {
     customerOrdering: 'కస్టమర్ ఆర్డర్లు',
     welcome: 'శ్రీ లక్ష్మి ముడి మిల్‌కు స్వాగతం',
-    webReady: 'వెబ్ యాప్ సిద్ధంగా ఉంది.',
-    mobileReady: 'మొబైల్ యాప్ సిద్ధంగా ఉంది.',
+    storefrontHeadline: 'తాజా ముది, నమ్మకమైన నాణ్యత',
+    storefrontDescription: 'వస్తువులను చూడండి, కావలసిన పరిమాణం ఎంచుకుని పికప్ కోసం ఆర్డర్ చేయండి.',
+    imageUseNote: 'చిత్రాలు వడ్డించే సూచనలు మాత్రమే; దుకాణం ప్యాకేజింగ్‌ను చూపవు.',
   },
   navigation: {
     home: 'హోమ్',
@@ -644,7 +810,7 @@ const te: LocaleDictionary = {
     label: 'భాష',
     help: 'మీకు నచ్చిన భాషను ఎంచుకోండి.',
     savedOnDevice: 'మీ భాషా ఎంపిక ఈ పరికరంలో భద్రపరచబడింది.',
-    profileNotConnected: 'ఈ డెమోలో ప్రొఫైల్ సమకాలీకరణ ఇంకా అందుబాటులో లేదు. మీ ఎంపిక ఈ పరికరంలో భద్రపరచబడుతుంది.',
+    profileNotConnected: 'మీ ఎంపిక ఈ పరికరంలో భద్రపరచబడుతుంది. ప్రొఫైల్ సమకాలీకరణ ప్రస్తుతం అందుబాటులో లేదు.',
     profileConnected: 'మీ భాషా ఎంపిక మీ ప్రొఫైల్‌లోనూ భద్రపరచబడుతుంది.',
     profileSyncFailed: 'ప్రొఫైల్‌లో భాషను భద్రపరచలేకపోయాం. మళ్లీ ప్రయత్నించండి.',
     saveFailed: 'భాషా ఎంపికను భద్రపరచలేకపోయాం. మళ్లీ ప్రయత్నించండి.',
@@ -677,6 +843,7 @@ const te: LocaleDictionary = {
   },
   help: {
     productName: 'మీకు కావలసిన వస్తువు పేరును నమోదు చేయండి.',
+    phoneNumber: 'దేశ కోడ్ ఎంచుకుని ఫోన్ నంబర్ నమోదు చేయండి.',
     pickupWindow: 'వస్తువులు తీసుకెళ్లే తేదీ, సమయాన్ని ఎంచుకోండి.',
     language: 'ఈ ఎంపికను తర్వాత సెట్టింగ్‌లలో మార్చవచ్చు.',
   },
@@ -691,6 +858,8 @@ const te: LocaleDictionary = {
   },
   accessibility: {
     languageSelector: 'భాష ఎంచుకునే జాబితా',
+    countryCodeSelector: 'దేశ కోడ్',
+    themeSelector: 'థీమ్ ఎంచుకోండి',
     increaseQuantity: 'పరిమాణం పెంచండి',
     decreaseQuantity: 'పరిమాణం తగ్గించండి',
     retry: 'మళ్లీ ప్రయత్నించండి',
@@ -702,8 +871,13 @@ const te: LocaleDictionary = {
     unavailable: 'చదివి వినిపించే సదుపాయం త్వరలో అందుబాటులో ఉంటుంది.',
   },
   settings: {
-    title: 'భాషా సెట్టింగ్‌లు',
-    description: 'యాప్‌లో కనిపించే భాషను ఎంచుకోండి.',
+    title: 'సెట్టింగ్‌లు',
+    description: 'యాప్ భాష, రంగు థీమ్ మరియు వాయిస్ మార్గదర్శకాన్ని ఎంచుకోండి.',
+    theme: 'రంగు థీమ్',
+    lightTheme: 'లైట్ మోడ్',
+    spiceTheme: 'మసాలా రంగులు',
+    darkTheme: 'డార్క్ మోడ్',
+    themeSaveFailed: 'థీమ్‌ను ఈ పరికరంలో సేవ్ చేయలేకపోయాం.',
     voiceGuidance: 'చదివి వినిపించే మార్గదర్శకం',
     voiceGuidanceEnabled: 'వాయిస్ మార్గదర్శకం ఆన్',
     voiceGuidanceDisabled: 'వాయిస్ మార్గదర్శకం ఆఫ్',
@@ -720,7 +894,24 @@ const te: LocaleDictionary = {
     codeSent: 'మీ ఫోన్‌కు కోడ్ పంపించాం.',
     email: 'ఇమెయిల్',
     password: 'పాస్‌వర్డ్',
+    showPassword: 'పాస్‌వర్డ్ చూపించండి',
+    hidePassword: 'పాస్‌వర్డ్ దాచండి',
     signIn: 'సైన్ ఇన్',
+    createAccount: 'ఖాతా సృష్టించండి',
+    dontHaveAccount: 'ఖాతా లేదా?',
+    alreadyHaveAccount: 'ఇప్పటికే ఖాతా ఉందా?',
+    or: 'లేదా',
+    socialSignInOrSignUp: 'సోషల్ ఖాతాతో సైన్ అప్ చేయండి లేదా సైన్ ఇన్ చేయండి',
+    continueWithProvider: '{{provider}}తో కొనసాగించండి',
+    signupAccessNote:
+      'ఖాతా సృష్టించడం వల్ల డాష్‌బోర్డ్ యాక్సెస్ రాదు. సిబ్బందికి యజమాని ఆహ్వానం, యజమానులకు నిర్వాహక అనుమతి అవసరం.',
+    phoneVerificationRequired: 'ప్రొఫైల్ భద్రపరచే ముందు మీ ఫోన్ నంబర్‌ను ధృవీకరించండి.',
+    phoneVerified: 'ఫోన్ నంబర్ ధృవీకరించబడింది.',
+    confirmPassword: 'పాస్‌వర్డ్‌ను నిర్ధారించండి',
+    accountCreated:
+      'ఖాతా సృష్టించగలిగితే, ధృవీకరణ లింక్ కోసం మీ ఇన్‌బాక్స్ చూడండి. సిబ్బంది యాక్సెస్‌కు యజమాని ఆహ్వానం, యజమాని యాక్సెస్‌కు నిర్వాహక అనుమతి అవసరం.',
+    passwordMismatch: 'పాస్‌వర్డ్‌లు సరిపోలడం లేదు.',
+    passwordTooShort: 'పాస్‌వర్డ్ కనీసం 8 అక్షరాలు ఉండాలి.',
     recoverPassword: 'పాస్‌వర్డ్‌ను తిరిగి పొందండి',
     recoverySent: 'పాస్‌వర్డ్ మార్చడానికి లింక్ పంపించాం.',
     onboardingTitle: 'మీ వివరాలు నమోదు చేయండి',
@@ -735,6 +926,7 @@ const te: LocaleDictionary = {
     deliveryNotes: 'చిరునామా గమనికలు',
     saveProfile: 'ప్రొఫైల్ భద్రపరచండి',
     signOut: 'సైన్ అవుట్',
+    signOutFailed: 'సైన్ అవుట్ చేయడం సాధ్యపడలేదు.',
     profileSaved: 'మీ వివరాలు భద్రపరచబడ్డాయి.',
     inviteOnly: 'దుకాణ సిబ్బంది ఖాతాలు ఆహ్వానం ద్వారా మాత్రమే అందుబాటులో ఉంటాయి.',
     invitePending: 'మీ దుకాణ ఖాతా ఆహ్వానం ఇంకా సక్రియం కాలేదు.',
@@ -745,8 +937,33 @@ const te: LocaleDictionary = {
     updatePassword: 'పాస్‌వర్డ్ మార్చండి',
     loading: 'లోడ్ అవుతోంది…',
   },
+  tenant: {
+    shopLabel: 'దుకాణం',
+    chooseShop: 'దుకాణాన్ని ఎంచుకోండి',
+    applyForOwnership: 'మీ దుకాణాన్ని నమోదు చేయడానికి దరఖాస్తు చేయండి',
+    storeName: 'దుకాణం పేరు',
+    storeCity: 'నగరం',
+    supportPhone: 'సంప్రదింపు ఫోన్',
+    submitApplication: 'దరఖాస్తు పంపండి',
+    applicationSubmitted: 'దరఖాస్తు సమర్పించబడింది.',
+    applicationPending: 'దరఖాస్తు సమీక్షలో ఉంది.',
+    applicationApproved: 'దరఖాస్తు ఆమోదించబడింది.',
+    applicationRejected: 'దరఖాస్తు తిరస్కరించబడింది.',
+    acceptInvitation: 'సిబ్బంది ఆహ్వానాన్ని అంగీకరించండి',
+    invitationAccepted: 'సిబ్బంది ఆహ్వానం అంగీకరించబడింది.',
+    pickupEnabled: 'పికప్ ఆర్డర్లు అంగీకరించండి',
+    openingTime: 'ప్రారంభ సమయం',
+    closingTime: 'ముగింపు సమయం',
+    pickupDays: 'పికప్ రోజులు',
+    pickupWindowMinutes: 'పికప్ సమయ విరామం (నిమిషాలు)',
+    minimumAdvanceNotice: 'కనీస ముందస్తు సమయం (నిమిషాలు)',
+    timezone: 'సమయ మండలం',
+    shopSettings: 'దుకాణ సెట్టింగ్‌లు',
+  },
   dashboard: {
     title: 'దుకాణ డాష్‌బోర్డ్',
+    overviewBannerTitle: 'దుకాణం పనితీరు ఒక్క చూపులో',
+    overviewBannerDescription: 'అమ్మకాలు, ఆర్డర్లు, స్టాక్‌ను చూసి ముందుగా ఏ పని చేయాలో నిర్ణయించండి.',
     paidSalesToday: 'ఈ రోజు చెల్లించిన అమ్మకాలు',
     requestedOrders: 'అనుమతి కావాల్సిన ఆర్డర్లు',
     activeOrders: 'అంగీకరించిన/తయారీ ఆర్డర్లు',
@@ -758,10 +975,13 @@ const te: LocaleDictionary = {
     inventorySummary: 'స్టాక్ సారాంశం',
     quickActions: 'త్వరిత చర్యలు',
     staffAdministration: 'సిబ్బంది నిర్వహణ',
+    staffNoPermissions: 'మీ ఖాతాకు సిబ్బంది అనుమతులు కేటాయించలేదు. దుకాణ యజమానిని సంప్రదించండి.',
+    staffNoDashboardAccess: 'మీ కేటాయించిన అనుమతులతో డాష్‌బోర్డ్ గణాంకాలు అందుబాటులో లేవు.',
     noRecentOrders: 'ఇటీవలి ఆర్డర్లు లేవు.',
     noPickupSchedule: 'ఈ రోజు తీసుకోవాల్సిన ఆర్డర్లు లేవు.',
     accessDenied: 'ఈ విభాగానికి మీకు అనుమతి లేదు.',
     notifications: 'నోటిఫికేషన్లు',
+    signInForNotifications: 'నోటిఫికేషన్లను చూడటానికి సైన్ ఇన్ చేయండి.',
     markAllRead: 'అన్నింటినీ చదివినవిగా గుర్తించండి',
     noNotifications: 'కొత్త నోటిఫికేషన్లు లేవు.',
     translationUnavailable: 'అనువాదం అందుబాటులో లేదు.',
@@ -981,6 +1201,17 @@ const te: LocaleDictionary = {
     errorTitle: 'చెల్లింపు వివరాలు చూపలేకపోయాం',
     retry: 'మళ్లీ ప్రయత్నించండి',
     refresh: 'చెల్లింపులను రిఫ్రెష్ చేయండి',
+    live: 'లైవ్‌లో ఉంది',
+    reconnecting: 'మళ్లీ కనెక్ట్ అవుతోంది',
+    lastUpdated: 'చివరిగా నవీకరించిన సమయం',
+    searchActivity: 'చెల్లింపు కార్యకలాపాలను వెతకండి',
+    searchActivityPlaceholder: 'ఆర్డర్, కస్టమర్ లేదా సూచనతో వెతకండి',
+    filterActivity: 'కార్యకలాప రకం',
+    allActivity: 'అన్ని కార్యకలాపాలు',
+    paymentsOnly: 'చెల్లింపులు',
+    adjustmentsOnly: 'వాపసులు, సవరణలు',
+    noMatchingEntries: 'ఈ ఫిల్టర్‌లకు సరిపోయే కార్యకలాపాలు లేవు.',
+    noMatchingEntriesDescription: 'వేరే పదం లేదా కార్యకలాప రకాన్ని ఎంచుకుని ప్రయత్నించండి.',
     empty: 'ఇంకా చెల్లింపు కార్యకలాపాలు లేవు.',
     activity: 'ఇటీవలి కార్యకలాపాలు',
     activityLimit: 'ఇటీవలి 100 కార్యకలాపాలు మాత్రమే చూపబడతాయి; పై మొత్తాలు మొత్తం చరిత్రను కలుపుతాయి.',
@@ -1113,7 +1344,8 @@ const te: LocaleDictionary = {
     estimatedGrossProfit: 'అంచనా స్థూల లాభం',
     estimatedNetProfit: 'అంచనా నికర లాభం',
     profitUnavailable: 'కొన్ని అమ్మిన వస్తువులకు నమోదు చేసిన కొనుగోలు ఖర్చు లేదు. లాభాన్ని లెక్కించలేం.',
-    profitEstimateNote: 'లాభం అంచనా మాత్రమే: స్వీకరించిన కొనుగోళ్ల నమోదుల ఆధారంగా ప్రతి వస్తువుకు బరువుతో కూడిన సగటు ఖర్చు. నమోదు కాని ప్రారంభ స్టాక్ ఖర్చులు ఇందులో ఉండకపోవచ్చు.',
+    profitEstimateNote:
+      'లాభం అంచనా మాత్రమే: స్వీకరించిన కొనుగోళ్ల నమోదుల ఆధారంగా ప్రతి వస్తువుకు బరువుతో కూడిన సగటు ఖర్చు. నమోదు కాని ప్రారంభ స్టాక్ ఖర్చులు ఇందులో ఉండకపోవచ్చు.',
     costCoverageRecorded: 'అన్ని అమ్మిన వస్తువులకు నమోదు చేసిన కొనుగోలు ఖర్చు ఉంది; అయినా లాభం అంచనా మాత్రమే.',
     costCoverageIncomplete: 'కొన్ని అమ్మిన వస్తువులకు కొనుగోలు ఖర్చు నమోదు కాలేదు; లాభం అందుబాటులో లేదు.',
     productSales: 'వస్తువు వారీ అమ్మకాలు',
@@ -1202,8 +1434,143 @@ const te: LocaleDictionary = {
   },
   demo: {
     title: 'డిజైన్ నమూనా',
+    workspaceTitle: 'ఇంటరాక్టివ్ యాప్ ప్రివ్యూ',
+    customerArea: 'కస్టమర్ విభాగం',
+    storeArea: 'దుకాణ నిర్వహణ',
+    whatsappContact: 'వాట్సాప్ ద్వారా సంప్రదించండి',
+    whatsappNotConfigured: 'ఈ ప్రివ్యూలో వాట్సాప్ సంప్రదింపు ఇంకా ఏర్పాటు చేయలేదు.',
+    pages: {
+      storefront: {
+        title: 'వస్తువులు చూడండి',
+        description: 'అందుబాటులో ఉన్న మురి, స్నాక్స్‌ను చూడండి. మీకు కావాల్సినవి బుట్టలో చేర్చండి.',
+      },
+      cart: {
+        title: 'నా బుట్ట',
+        description: 'పరిమాణాలను, అంచనా మొత్తాన్ని చూసి పికప్ ఆర్డర్ పంపండి.',
+      },
+      myOrders: {
+        title: 'నా ఆర్డర్లు',
+        description: 'ఆర్డర్ స్థితి, పికప్ తేదీ, చెల్లింపు వివరాలను పరిశీలించండి.',
+      },
+      overview: {
+        title: 'దుకాణ స్థితి',
+        description: 'మీరు ఎంచుకున్న కాలానికి అమ్మకాలు, ఆర్డర్లు, తక్కువ స్టాక్‌ను ఒకే చోట చూడండి.',
+      },
+      orders: {
+        title: 'ఆర్డర్లు',
+        description: 'కొత్త అభ్యర్థనలను పరిశీలించి, పికప్ వరకు ప్రతి ఆర్డర్ స్థితిని మార్చండి.',
+      },
+      inventory: {
+        title: 'వస్తువులు, స్టాక్',
+        description: 'వస్తువుల ధరలు, అందుబాటులో ఉన్న స్టాక్‌ను త్వరగా పరిశీలించండి.',
+      },
+      customers: {
+        title: 'కస్టమర్లు',
+        description: 'కస్టమర్లను వెతికి, వారి ఆర్డర్ల వివరాలు చూడండి.',
+      },
+      feedback: {
+        title: 'కస్టమర్ సమీక్షలు',
+        description: 'కస్టమర్లు ఇచ్చిన రేటింగ్‌లు, అభిప్రాయాలను ఒకే చోట చదవండి.',
+      },
+      payments: {
+        title: 'చెల్లింపులు',
+        description: 'ఏ ఆర్డర్లు చెల్లించబడ్డాయి, ఇంకా ఎంత చెల్లించాలో చూడండి.',
+      },
+      reports: {
+        title: 'అమ్మకాలు, ఖర్చులు',
+        description: 'మీరు ఎంచుకున్న తేదీలలో అమ్మకాలు, నమోదు చేసిన ఖర్చులను పోల్చండి.',
+      },
+      staff: {
+        title: 'సిబ్బంది',
+        description: 'జట్టు సభ్యుల వివరాలు, వారి సక్రియ స్థితిని నిర్వహించండి.',
+      },
+      settings: {
+        title: 'సెట్టింగ్‌లు',
+        description: 'భాష, రంగు థీమ్‌ను ఎంచుకుని, ప్రివ్యూ దుకాణం పేరును మార్చండి.',
+      },
+    },
+    openWorkspace: 'పూర్తి యాప్ ప్రివ్యూ చూడండి',
+    previewLabel: 'నమూనా ప్రివ్యూ',
+    paymentMethods: 'చెల్లింపు పద్ధతులు',
+    paymentMethodHint:
+      'కస్టమర్ చెల్లించిన విధానాన్ని ఎంచుకోండి. చెల్లింపును నమోదు చేసినప్పుడు ఈ వివరాలు ఆర్డర్‌కు జతచేయబడతాయి.',
+    paymentSnapshot: 'చెల్లింపు స్థితి',
+    paymentSnapshotHint: 'ఈ కాలంలోని ఆర్డర్లు లేదా చెల్లింపులు మారినప్పుడు ఈ నమూనా గణాంకాలు వెంటనే నవీకరించబడతాయి.',
+    paidOrderCount: 'పూర్తిగా చెల్లించిన ఆర్డర్లు',
+    openPaymentCount: 'చెల్లింపు మిగిలిన ఆర్డర్లు',
+    metricsSummary: 'సారాంశ గణాంకాలు',
+    businessTimeZone: 'సమయ మండలం',
+    statsRange: 'గణాంకాల కాలం',
+    rangeToday: 'ఈ రోజు',
+    rangeYesterday: 'నిన్న',
+    range3Days: 'గత 3 రోజులు',
+    range7Days: 'గత 7 రోజులు',
+    range14Days: 'గత 14 రోజులు',
+    range30Days: 'గత 30 రోజులు',
+    range90Days: 'గత 90 రోజులు',
+    range1Year: 'గత 1 సంవత్సరం',
+    range2Years: 'గత 2 సంవత్సరాలు',
+    rangeCustom: 'తేదీలను ఎంచుకోండి',
+    orderCalendar: 'ఆర్డర్ల క్యాలెండర్',
+    previousMonth: 'మునుపటి నెల',
+    nextMonth: 'తదుపరి నెల',
+    noOrdersOnDate: 'ఈ తేదీకి ఆర్డర్లు లేవు.',
+    footerShop: 'దుకాణం',
+    footerManage: 'నిర్వహణ',
+    footerFollowUs: 'మమ్మల్ని అనుసరించండి',
+    dateFrom: 'ప్రారంభ తేదీ',
+    dateTo: 'ముగింపు తేదీ',
+    paidSales: 'చెల్లించిన అమ్మకాలు',
+    totalSales: 'మొత్తం అమ్మకాలు',
+    totalOrders: 'ఆర్డర్ల సంఖ్య',
+    totalSpent: 'మొత్తం ఖర్చు',
+    rangeError: 'సరైన తేదీ పరిధిని ఎంచుకోండి.',
+    noSalesInRange: 'ఈ తేదీ పరిధిలో చెల్లించిన అమ్మకాలు లేవు.',
+    noOrdersInRange: 'ఈ తేదీ పరిధిలో ఆర్డర్లు లేవు.',
+    preferenceSaveFailed: 'ఎంపికను ఈ పరికరంలో సేవ్ చేయలేకపోయాం.',
+    storeName: 'దుకాణం పేరు',
+    settingsIntro: 'దుకాణం ప్రొఫైల్, యాప్ ఎంపికలను ఒకే చోట నిర్వహించండి.',
+    settingsPreferences: 'మీ అనుభవాన్ని మార్చుకోండి',
+    storeProfile: 'దుకాణ ప్రొఫైల్',
+    storeProfileDescription: 'ఈ నమూనా దుకాణం అంతటా కనిపించే పేరును మార్చండి.',
+    previewWorkspace: 'ప్రివ్యూ వర్క్‌స్పేస్',
+    sampleOrders: 'నమూనా ఆర్డర్లు',
+    storeNameSaved: 'దుకాణం పేరు ఈ ప్రివ్యూలో భద్రపరచబడింది.',
+    ordersCount: '{{count}} ఆర్డర్లు',
+    staffActive: 'క్రియాశీలం',
+    staffInactive: 'నిష్క్రియం',
+    activateStaff: 'సక్రియం చేయండి',
+    deactivateStaff: 'నిష్క్రియం చేయండి',
+    feedback: 'రేటింగ్‌లు, అభిప్రాయం',
+    customerFeedback: 'కస్టమర్ సమీక్షలు',
+    downloadApp: 'మొబైల్ యాప్',
+    downloadOn: 'ఇక్కడ డౌన్‌లోడ్ చేయండి',
+    getItOn: 'ఇక్కడ పొందండి',
+    mobileAppComingSoon: 'యాప్ స్టోర్‌లలో త్వరలో అందుబాటులోకి వస్తుంది.',
+    mobileAppUnavailable: 'మొబైల్ యాప్ ఇంకా ప్రచురించలేదు. విడుదల తర్వాత డౌన్‌లోడ్ లింకులు ఇక్కడ కనిపిస్తాయి.',
+    averageRating: 'సగటు రేటింగ్',
+    reviewCount: '{{count}} సమీక్షలు',
+    ratingBreakdown: 'రేటింగ్ వివరాలు',
+    ratingPrompt: 'మీ రేటింగ్ ఎంచుకోండి',
+    ratingChoice: '{{rating}} స్టార్ రేటింగ్',
+    writeFeedback: 'మీ అనుభవాన్ని పంచుకోండి',
+    feedbackAbout: 'ఏ విషయం గురించి?',
+    storeFeedback: 'దుకాణ అనుభవం',
+    feedbackName: 'పేరు (ఐచ్ఛికం)',
+    feedbackComment: 'మీ అభిప్రాయం',
+    feedbackCommentPlaceholder: 'మీకు నచ్చిన విషయం చెప్పండి',
+    submitFeedback: 'అభిప్రాయం పంపండి',
+    feedbackSubmitted: 'మీ నమూనా అభిప్రాయం ప్రివ్యూలో చేర్చబడింది.',
+    feedbackGuest: 'ప్రివ్యూ కస్టమర్',
+    recentFeedback: 'ఇటీవలి సమీక్షలు',
+    markReviewed: 'సమీక్షించినట్లు గుర్తించండి',
+    markUnreviewed: 'కొత్తదిగా గుర్తించండి',
+    feedbackStatusNew: 'కొత్తది',
+    feedbackStatusReviewed: 'చూశారు',
+    noFeedback: 'ఇంకా అభిప్రాయాలు లేవు.',
     intro: 'కస్టమర్‌లు, దుకాణం కోసం సులభంగా ఉపయోగించగల నమూనా భాగాలు.',
-    previewNotice: 'నమూనా మాత్రమే: ఇవి నిజమైన వస్తువులు, ఆర్డర్లు లేదా ధరలు కావు.',
+    previewNotice:
+      'ప్రివ్యూ మాత్రమే: వస్తువులు, కస్టమర్లు, ఆర్డర్లు, స్టాక్, ధరలు, అభిప్రాయాలు నమూనా డేటా. చర్యలు ఈ ప్రివ్యూలోనే ఉంటాయి; నిజమైన దుకాణాన్ని ప్రభావితం చేయవు.',
     sectionTokens: 'రంగుల నమూనాలు',
     sectionButtons: 'బటన్లు, చిహ్నాలు',
     sectionInputs: 'వివరాలు, పరిమాణం',
@@ -1226,8 +1593,8 @@ const te: LocaleDictionary = {
     sampleProductName: 'బొరుగుల నమూనా వస్తువు',
     sampleProductDescription: 'నమూనా సమాచారం మాత్రమే. ఇది నిజమైన దుకాణ వస్తువు కాదు.',
     priceExample: 'ధర చూపించే నమూనా',
-    photoPlaceholder: 'ఫోటో నమూనా',
-    photoPlaceholderAlt: 'వస్తువు ఫోటోకు బదులుగా ఉపయోగించిన బొరుగుల చిత్రం.',
+    photoPlaceholder: 'వస్తువు ఫోటో అందుబాటులో లేదు',
+    photoPlaceholderAlt: 'వస్తువు ఫోటో అందుబాటులో లేదు.',
     sampleQuantity: 'నమూనా పరిమాణం',
     packUnit: 'ప్యాకెట్',
     previewAvailability: 'నమూనా లభ్యత',
@@ -1253,8 +1620,9 @@ const en: LocaleDictionary = {
   app: {
     customerOrdering: 'Customer ordering',
     welcome: 'Welcome to Sri Lakshmi Mudi Mill',
-    webReady: 'Web app is ready.',
-    mobileReady: 'Mobile app is ready.',
+    storefrontHeadline: 'Fresh Mudi, made simple',
+    storefrontDescription: 'Browse products, choose a quantity, and request a pickup.',
+    imageUseNote: 'Serving inspiration only — photos do not show store packaging.',
   },
   navigation: {
     home: 'Home',
@@ -1266,8 +1634,7 @@ const en: LocaleDictionary = {
     label: 'Language',
     help: 'Choose the language you prefer.',
     savedOnDevice: 'Your language choice is saved on this device.',
-    profileNotConnected:
-      'Profile sync is not available in this demo yet. Your choice is saved on this device.',
+    profileNotConnected: 'Saved on this device. Profile sync is currently unavailable.',
     profileConnected: 'Your language choice is also saved to your profile.',
     profileSyncFailed: 'The language could not be saved to your profile. Please try again.',
     saveFailed: 'The language choice could not be saved. Please try again.',
@@ -1300,6 +1667,7 @@ const en: LocaleDictionary = {
   },
   help: {
     productName: 'Enter the name of the item you want.',
+    phoneNumber: 'Choose your country code and enter your phone number.',
     pickupWindow: 'Choose the date and time for pickup.',
     language: 'You can change this later in Settings.',
   },
@@ -1314,6 +1682,8 @@ const en: LocaleDictionary = {
   },
   accessibility: {
     languageSelector: 'Language selection list',
+    countryCodeSelector: 'Country calling code',
+    themeSelector: 'Choose a theme',
     increaseQuantity: 'Increase quantity',
     decreaseQuantity: 'Decrease quantity',
     retry: 'Try again',
@@ -1325,8 +1695,13 @@ const en: LocaleDictionary = {
     unavailable: 'Read-aloud support will be available later.',
   },
   settings: {
-    title: 'Language settings',
-    description: 'Choose the language shown in the app.',
+    title: 'Settings',
+    description: 'Choose the app language, colour theme, and voice guidance.',
+    theme: 'Colour theme',
+    lightTheme: 'Light mode',
+    spiceTheme: 'Spice market',
+    darkTheme: 'Dark mode',
+    themeSaveFailed: 'Could not save the theme on this device.',
     voiceGuidance: 'Voice guidance',
     voiceGuidanceEnabled: 'Voice guidance is on',
     voiceGuidanceDisabled: 'Voice guidance is off',
@@ -1343,7 +1718,24 @@ const en: LocaleDictionary = {
     codeSent: 'A code was sent to your phone.',
     email: 'Email',
     password: 'Password',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
     signIn: 'Sign in',
+    createAccount: 'Create account',
+    dontHaveAccount: "Don't have an account?",
+    alreadyHaveAccount: 'Already have an account?',
+    or: 'OR',
+    socialSignInOrSignUp: 'Sign up or sign in with a social account',
+    continueWithProvider: 'Continue with {{provider}}',
+    signupAccessNote:
+      'Creating an account does not grant dashboard access. Staff access needs a shop-owner invitation; owner access must be provisioned by an administrator.',
+    phoneVerificationRequired: 'Verify your phone number before saving your profile.',
+    phoneVerified: 'Phone number verified.',
+    confirmPassword: 'Confirm password',
+    accountCreated:
+      'If the account can be created, check your inbox for a confirmation link. Staff access needs a shop-owner invitation; owner access must be provisioned by an administrator.',
+    passwordMismatch: 'Passwords do not match.',
+    passwordTooShort: 'Use a password with at least 8 characters.',
     recoverPassword: 'Recover password',
     recoverySent: 'A password recovery link was sent.',
     onboardingTitle: 'Add your details',
@@ -1358,6 +1750,7 @@ const en: LocaleDictionary = {
     deliveryNotes: 'Delivery notes',
     saveProfile: 'Save profile',
     signOut: 'Sign out',
+    signOutFailed: 'Could not sign out.',
     profileSaved: 'Your details have been saved.',
     inviteOnly: 'Shop staff accounts are available by invitation only.',
     invitePending: 'Your shop account invitation is not active yet.',
@@ -1368,8 +1761,33 @@ const en: LocaleDictionary = {
     updatePassword: 'Update password',
     loading: 'Loading…',
   },
+  tenant: {
+    shopLabel: 'Store',
+    chooseShop: 'Choose a store',
+    applyForOwnership: 'Apply to register your store',
+    storeName: 'Store name',
+    storeCity: 'City',
+    supportPhone: 'Support phone',
+    submitApplication: 'Submit application',
+    applicationSubmitted: 'Your application was submitted.',
+    applicationPending: 'Your application is under review.',
+    applicationApproved: 'Your application was approved.',
+    applicationRejected: 'Your application was declined.',
+    acceptInvitation: 'Accept staff invitation',
+    invitationAccepted: 'Staff invitation accepted.',
+    pickupEnabled: 'Accept pickup orders',
+    openingTime: 'Opening time',
+    closingTime: 'Closing time',
+    pickupDays: 'Pickup days',
+    pickupWindowMinutes: 'Pickup window (minutes)',
+    minimumAdvanceNotice: 'Minimum advance notice (minutes)',
+    timezone: 'Time zone',
+    shopSettings: 'Store settings',
+  },
   dashboard: {
     title: 'Shop dashboard',
+    overviewBannerTitle: 'A clear view of your shop',
+    overviewBannerDescription: 'Review sales, orders, and stock to see what needs attention first.',
     paidSalesToday: 'Paid sales today',
     requestedOrders: 'Orders awaiting decision',
     activeOrders: 'Accepted/preparing orders',
@@ -1381,10 +1799,14 @@ const en: LocaleDictionary = {
     inventorySummary: 'Inventory summary',
     quickActions: 'Quick actions',
     staffAdministration: 'Staff administration',
+    staffNoPermissions:
+      'No staff permissions are assigned to your account. Contact the shop owner.',
+    staffNoDashboardAccess: 'Dashboard metrics are not available with your assigned permissions.',
     noRecentOrders: 'No recent orders.',
     noPickupSchedule: 'There are no pickups scheduled for today.',
     accessDenied: 'You do not have permission for this section.',
     notifications: 'Notifications',
+    signInForNotifications: 'Sign in to view your notifications.',
     markAllRead: 'Mark all as read',
     noNotifications: 'No new notifications.',
     translationUnavailable: 'Translation unavailable.',
@@ -1606,6 +2028,17 @@ const en: LocaleDictionary = {
     errorTitle: 'Payment history could not be loaded',
     retry: 'Try again',
     refresh: 'Refresh payments',
+    live: 'Live',
+    reconnecting: 'Reconnecting',
+    lastUpdated: 'Last updated',
+    searchActivity: 'Search payment activity',
+    searchActivityPlaceholder: 'Search by order, customer, or reference',
+    filterActivity: 'Activity type',
+    allActivity: 'All activity',
+    paymentsOnly: 'Payments',
+    adjustmentsOnly: 'Refunds and corrections',
+    noMatchingEntries: 'No activity matches these filters.',
+    noMatchingEntriesDescription: 'Try a different search term or activity type.',
     empty: 'No payment activity yet.',
     activity: 'Recent activity',
     activityLimit: 'Showing the latest 100 entries; totals above cover all payment history.',
@@ -1660,7 +2093,8 @@ const en: LocaleDictionary = {
     refresh: 'Refresh financial information',
     accessDenied: 'You do not have permission to view financial or inventory information.',
     purchaseTitle: 'Record a stock purchase',
-    purchaseDescription: 'Save a purchase as a draft first. Choose “Receive stock” to add it to inventory.',
+    purchaseDescription:
+      'Save a purchase as a draft first. Choose “Receive stock” to add it to inventory.',
     supplier: 'Supplier',
     purchaseDate: 'Purchase date',
     invoiceReference: 'Invoice / reference',
@@ -1719,7 +2153,8 @@ const en: LocaleDictionary = {
     custom: 'Choose dates',
     startDate: 'Start date',
     lastIncludedDate: 'Last included date',
-    exclusiveEndHelp: 'The selected end date is included. The database uses the start of the following day as the exclusive boundary.',
+    exclusiveEndHelp:
+      'The selected end date is included. The database uses the start of the following day as the exclusive boundary.',
     runReport: 'Run report',
     runningReport: 'Running report…',
     exportCsv: 'Download CSV',
@@ -1738,10 +2173,14 @@ const en: LocaleDictionary = {
     estimatedCogs: 'Estimated cost of goods sold',
     estimatedGrossProfit: 'Estimated gross profit',
     estimatedNetProfit: 'Estimated net profit',
-    profitUnavailable: 'Some sold products have no recorded purchase cost. Profit cannot be calculated.',
-    profitEstimateNote: 'Profit is an estimate using weighted-average recorded costs from received purchases. Unrecorded opening stock costs may be missing.',
-    costCoverageRecorded: 'Recorded purchase costs exist for all sold products; profit is still an estimate.',
-    costCoverageIncomplete: 'Some sold products have no recorded purchase cost; profit is unavailable.',
+    profitUnavailable:
+      'Some sold products have no recorded purchase cost. Profit cannot be calculated.',
+    profitEstimateNote:
+      'Profit is an estimate using weighted-average recorded costs from received purchases. Unrecorded opening stock costs may be missing.',
+    costCoverageRecorded:
+      'Recorded purchase costs exist for all sold products; profit is still an estimate.',
+    costCoverageIncomplete:
+      'Some sold products have no recorded purchase cost; profit is unavailable.',
     productSales: 'Sales by product',
     productName: 'Product',
     quantitySold: 'Quantity sold',
@@ -1829,8 +2268,145 @@ const en: LocaleDictionary = {
   },
   demo: {
     title: 'Design system',
+    workspaceTitle: 'Interactive app preview',
+    customerArea: 'For customers',
+    storeArea: 'Manage your store',
+    whatsappContact: 'Contact on WhatsApp',
+    whatsappNotConfigured: 'WhatsApp contact is not configured in this preview yet.',
+    pages: {
+      storefront: {
+        title: 'Shop products',
+        description: 'Browse the available mudi and snacks, then add what you need to your cart.',
+      },
+      cart: {
+        title: 'Your cart',
+        description: 'Check quantities and the estimated total before sending a pickup request.',
+      },
+      myOrders: {
+        title: 'My orders',
+        description: 'Follow order progress, pickup dates, and payment status.',
+      },
+      overview: {
+        title: 'Store overview',
+        description: 'Review sales, order activity, and low stock for the dates you choose.',
+      },
+      orders: {
+        title: 'Orders',
+        description: 'Review new requests and update each order through pickup.',
+      },
+      inventory: {
+        title: 'Products & stock',
+        description: 'Check product prices and available stock at a glance.',
+      },
+      customers: {
+        title: 'Customers',
+        description: 'Find customers and review their order history and totals.',
+      },
+      feedback: {
+        title: 'Customer reviews',
+        description: 'Read customer ratings and comments in one place.',
+      },
+      payments: {
+        title: 'Payments',
+        description: 'See which orders are paid and which still have a balance.',
+      },
+      reports: {
+        title: 'Sales & expenses',
+        description: 'Compare sales and recorded expenses over the dates you choose.',
+      },
+      staff: {
+        title: 'Team',
+        description: 'Review team members and update their active status.',
+      },
+      settings: {
+        title: 'Settings',
+        description: 'Choose the language and colour theme, and update the preview store name.',
+      },
+    },
+    openWorkspace: 'Open full app preview',
+    previewLabel: 'Sample preview',
+    paymentMethods: 'Payment methods',
+    paymentMethodHint:
+      'Choose how the customer paid. This method is saved with the order when you record its payment.',
+    paymentSnapshot: 'Payment status',
+    paymentSnapshotHint:
+      'These sample metrics update as orders or payment records change in this date range.',
+    paidOrderCount: 'Fully paid orders',
+    openPaymentCount: 'Orders with payment due',
+    metricsSummary: 'Summary metrics',
+    businessTimeZone: 'Time zone',
+    statsRange: 'Stats period',
+    rangeToday: 'Today',
+    rangeYesterday: 'Yesterday',
+    range3Days: 'Last 3 days',
+    range7Days: 'Last 7 days',
+    range14Days: 'Last 14 days',
+    range30Days: 'Last 30 days',
+    range90Days: 'Last 90 days',
+    range1Year: 'Last 1 year',
+    range2Years: 'Last 2 years',
+    rangeCustom: 'Choose dates',
+    orderCalendar: 'Order calendar',
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    noOrdersOnDate: 'No orders on this date.',
+    footerShop: 'Shop',
+    footerManage: 'Manage',
+    footerFollowUs: 'Follow our shop',
+    dateFrom: 'Start date',
+    dateTo: 'End date',
+    paidSales: 'Paid sales',
+    totalSales: 'Total sales',
+    totalOrders: 'Orders',
+    totalSpent: 'Total spent',
+    rangeError: 'Choose a valid date range.',
+    noSalesInRange: 'No paid sales in this date range.',
+    noOrdersInRange: 'No orders in this date range.',
+    preferenceSaveFailed: 'Could not save this selection on your device.',
+    storeName: 'Store name',
+    settingsIntro: 'Manage your store profile and workspace preferences in one place.',
+    settingsPreferences: 'Personalize your experience',
+    storeProfile: 'Store profile',
+    storeProfileDescription: 'Change the name shown across this preview.',
+    previewWorkspace: 'Preview workspace',
+    sampleOrders: 'Sample orders',
+    storeNameSaved: 'Store name saved in this preview.',
+    ordersCount: '{{count}} orders',
+    staffActive: 'Active',
+    staffInactive: 'Inactive',
+    activateStaff: 'Activate',
+    deactivateStaff: 'Deactivate',
+    feedback: 'Ratings & feedback',
+    customerFeedback: 'Customer reviews',
+    downloadApp: 'Get the mobile app',
+    downloadOn: 'Download on the',
+    getItOn: 'Get it on',
+    mobileAppComingSoon: 'Coming soon to app stores.',
+    mobileAppUnavailable:
+      'The mobile app is not published yet. Download links will appear here after launch.',
+    averageRating: 'Average rating',
+    reviewCount: '{{count}} reviews',
+    ratingBreakdown: 'Rating breakdown',
+    ratingPrompt: 'Choose your rating',
+    ratingChoice: '{{rating}} star rating',
+    writeFeedback: 'Share your experience',
+    feedbackAbout: 'What is this feedback about?',
+    storeFeedback: 'Store experience',
+    feedbackName: 'Name (optional)',
+    feedbackComment: 'Your feedback',
+    feedbackCommentPlaceholder: 'What did you like?',
+    submitFeedback: 'Submit feedback',
+    feedbackSubmitted: 'Your sample feedback was added to this preview.',
+    feedbackGuest: 'Preview customer',
+    recentFeedback: 'Recent reviews',
+    markReviewed: 'Mark as reviewed',
+    markUnreviewed: 'Mark as new',
+    feedbackStatusNew: 'New',
+    feedbackStatusReviewed: 'Reviewed',
+    noFeedback: 'There is no feedback yet.',
     intro: 'Clear, easy-to-use building blocks for customer and shop experiences.',
-    previewNotice: 'Preview only: these are not live products, orders, or prices.',
+    previewNotice:
+      'Preview only: products, customers, orders, stock, prices, and feedback are sample data. Actions stay in this preview and do not reach a real store.',
     sectionTokens: 'Visual tokens',
     sectionButtons: 'Buttons and icon labels',
     sectionInputs: 'Inputs and quantity',
@@ -1853,8 +2429,8 @@ const en: LocaleDictionary = {
     sampleProductName: 'Sample puffed rice product',
     sampleProductDescription: 'Preview content only. This is not a live shop listing.',
     priceExample: 'Price display example',
-    photoPlaceholder: 'Photo placeholder',
-    photoPlaceholderAlt: 'Illustration placeholder for product photography',
+    photoPlaceholder: 'Product photo unavailable',
+    photoPlaceholderAlt: 'Product photo unavailable.',
     sampleQuantity: 'Sample quantity',
     packUnit: 'pack',
     previewAvailability: 'Preview availability',
@@ -1880,8 +2456,9 @@ const hi: LocaleDictionary = {
   app: {
     customerOrdering: 'ग्राहक ऑर्डर',
     welcome: 'श्री लक्ष्मी मुड़ी मिल में आपका स्वागत है',
-    webReady: 'वेब ऐप तैयार है।',
-    mobileReady: 'मोबाइल ऐप तैयार है।',
+    storefrontHeadline: 'ताज़ा मुरमुरा, आसानी से',
+    storefrontDescription: 'उत्पाद देखें, मात्रा चुनें और पिकअप का अनुरोध करें।',
+    imageUseNote: 'केवल परोसने का सुझाव — तस्वीरों में दुकान की पैकेजिंग नहीं दिखाई गई है।',
   },
   navigation: {
     home: 'होम',
@@ -1893,7 +2470,7 @@ const hi: LocaleDictionary = {
     label: 'भाषा',
     help: 'अपनी पसंद की भाषा चुनें।',
     savedOnDevice: 'आपकी भाषा इस डिवाइस पर सेव है।',
-    profileNotConnected: 'इस डेमो में प्रोफ़ाइल सिंक अभी उपलब्ध नहीं है। आपकी पसंद इस डिवाइस पर सेव है।',
+    profileNotConnected: 'आपकी पसंद इस डिवाइस पर सेव है। प्रोफ़ाइल सिंक अभी उपलब्ध नहीं है।',
     profileConnected: 'आपकी भाषा आपकी प्रोफ़ाइल में भी सेव है।',
     profileSyncFailed: 'भाषा आपकी प्रोफ़ाइल में सेव नहीं हो सकी। फिर कोशिश करें।',
     saveFailed: 'भाषा सेव नहीं हो सकी। फिर कोशिश करें।',
@@ -1926,6 +2503,7 @@ const hi: LocaleDictionary = {
   },
   help: {
     productName: 'जिस वस्तु की ज़रूरत है उसका नाम लिखें।',
+    phoneNumber: 'देश का कोड चुनें और अपना फ़ोन नंबर दर्ज करें।',
     pickupWindow: 'ले जाने की तारीख और समय चुनें।',
     language: 'इसे बाद में सेटिंग्स में बदल सकते हैं।',
   },
@@ -1940,6 +2518,8 @@ const hi: LocaleDictionary = {
   },
   accessibility: {
     languageSelector: 'भाषा चुनने की सूची',
+    countryCodeSelector: 'देश का कॉलिंग कोड',
+    themeSelector: 'थीम चुनें',
     increaseQuantity: 'मात्रा बढ़ाएँ',
     decreaseQuantity: 'मात्रा घटाएँ',
     retry: 'फिर कोशिश करें',
@@ -1951,8 +2531,13 @@ const hi: LocaleDictionary = {
     unavailable: 'पढ़कर सुनाने की सुविधा बाद में उपलब्ध होगी।',
   },
   settings: {
-    title: 'भाषा सेटिंग्स',
-    description: 'ऐप में दिखाई जाने वाली भाषा चुनें।',
+    title: 'सेटिंग्स',
+    description: 'ऐप की भाषा, रंग थीम और आवाज़ मार्गदर्शन चुनें।',
+    theme: 'रंग थीम',
+    lightTheme: 'लाइट मोड',
+    spiceTheme: 'मसाला बाज़ार',
+    darkTheme: 'डार्क मोड',
+    themeSaveFailed: 'इस डिवाइस पर थीम सेव नहीं हो सकी।',
     voiceGuidance: 'आवाज़ मार्गदर्शन',
     voiceGuidanceEnabled: 'आवाज़ मार्गदर्शन चालू है',
     voiceGuidanceDisabled: 'आवाज़ मार्गदर्शन बंद है',
@@ -1969,7 +2554,24 @@ const hi: LocaleDictionary = {
     codeSent: 'आपके फ़ोन पर कोड भेजा गया है।',
     email: 'ईमेल',
     password: 'पासवर्ड',
+    showPassword: 'पासवर्ड दिखाएँ',
+    hidePassword: 'पासवर्ड छिपाएँ',
     signIn: 'साइन इन',
+    createAccount: 'खाता बनाएँ',
+    dontHaveAccount: 'खाता नहीं है?',
+    alreadyHaveAccount: 'पहले से खाता है?',
+    or: 'या',
+    socialSignInOrSignUp: 'सोशल अकाउंट से साइन अप या साइन इन करें',
+    continueWithProvider: '{{provider}} से जारी रखें',
+    signupAccessNote:
+      'खाता बनाने से डैशबोर्ड का उपयोग नहीं मिलता। कर्मचारी के लिए दुकान-मालिक का आमंत्रण और मालिक के लिए व्यवस्थापक की अनुमति आवश्यक है।',
+    phoneVerificationRequired: 'प्रोफ़ाइल सेव करने से पहले अपना फ़ोन नंबर सत्यापित करें।',
+    phoneVerified: 'फ़ोन नंबर सत्यापित हो गया है।',
+    confirmPassword: 'पासवर्ड की पुष्टि करें',
+    accountCreated:
+      'यदि खाता बनाया जा सकता है, तो पुष्टि लिंक के लिए अपना इनबॉक्स देखें। कर्मचारी के लिए मालिक का आमंत्रण और मालिक के लिए व्यवस्थापक की अनुमति आवश्यक है।',
+    passwordMismatch: 'पासवर्ड मेल नहीं खाते।',
+    passwordTooShort: 'पासवर्ड कम से कम 8 अक्षरों का होना चाहिए।',
     recoverPassword: 'पासवर्ड वापस पाएँ',
     recoverySent: 'पासवर्ड बदलने का लिंक भेजा गया है।',
     onboardingTitle: 'अपनी जानकारी भरें',
@@ -1984,6 +2586,7 @@ const hi: LocaleDictionary = {
     deliveryNotes: 'पते के निर्देश',
     saveProfile: 'प्रोफ़ाइल सेव करें',
     signOut: 'साइन आउट',
+    signOutFailed: 'साइन आउट नहीं हो सका।',
     profileSaved: 'आपकी जानकारी सेव हो गई है।',
     inviteOnly: 'दुकान के कर्मचारी खाते केवल आमंत्रण से बनाए जाते हैं।',
     invitePending: 'आपके दुकान खाते का आमंत्रण अभी सक्रिय नहीं है।',
@@ -1994,8 +2597,33 @@ const hi: LocaleDictionary = {
     updatePassword: 'पासवर्ड बदलें',
     loading: 'लोड हो रहा है…',
   },
+  tenant: {
+    shopLabel: 'दुकान',
+    chooseShop: 'दुकान चुनें',
+    applyForOwnership: 'अपनी दुकान के पंजीकरण के लिए आवेदन करें',
+    storeName: 'दुकान का नाम',
+    storeCity: 'शहर',
+    supportPhone: 'सहायता फ़ोन',
+    submitApplication: 'आवेदन भेजें',
+    applicationSubmitted: 'आपका आवेदन भेज दिया गया है।',
+    applicationPending: 'आपके आवेदन की समीक्षा हो रही है।',
+    applicationApproved: 'आपका आवेदन स्वीकार हो गया है।',
+    applicationRejected: 'आपका आवेदन अस्वीकार कर दिया गया है।',
+    acceptInvitation: 'कर्मचारी आमंत्रण स्वीकार करें',
+    invitationAccepted: 'कर्मचारी आमंत्रण स्वीकार कर लिया गया।',
+    pickupEnabled: 'पिकअप ऑर्डर स्वीकार करें',
+    openingTime: 'खुलने का समय',
+    closingTime: 'बंद होने का समय',
+    pickupDays: 'पिकअप के दिन',
+    pickupWindowMinutes: 'पिकअप समय अंतराल (मिनट)',
+    minimumAdvanceNotice: 'न्यूनतम अग्रिम सूचना (मिनट)',
+    timezone: 'समय क्षेत्र',
+    shopSettings: 'दुकान की सेटिंग',
+  },
   dashboard: {
     title: 'दुकान डैशबोर्ड',
+    overviewBannerTitle: 'दुकान की स्थिति एक नज़र में',
+    overviewBannerDescription: 'बिक्री, ऑर्डर और स्टॉक देखकर तय करें कि पहले किस पर ध्यान देना है।',
     paidSalesToday: 'आज की प्राप्त बिक्री',
     requestedOrders: 'फ़ैसले की प्रतीक्षा में ऑर्डर',
     activeOrders: 'स्वीकृत/तैयारी में ऑर्डर',
@@ -2007,10 +2635,13 @@ const hi: LocaleDictionary = {
     inventorySummary: 'स्टॉक सारांश',
     quickActions: 'त्वरित कार्रवाई',
     staffAdministration: 'कर्मचारी प्रशासन',
+    staffNoPermissions: 'आपके खाते को कर्मचारी अनुमतियाँ नहीं दी गई हैं। दुकान के मालिक से संपर्क करें।',
+    staffNoDashboardAccess: 'आपकी दी गई अनुमतियों के साथ डैशबोर्ड आँकड़े उपलब्ध नहीं हैं।',
     noRecentOrders: 'कोई हाल का ऑर्डर नहीं है।',
     noPickupSchedule: 'आज कोई पिकअप शेड्यूल नहीं है।',
     accessDenied: 'इस अनुभाग के लिए आपकी अनुमति नहीं है।',
     notifications: 'सूचनाएँ',
+    signInForNotifications: 'सूचनाएँ देखने के लिए साइन इन करें।',
     markAllRead: 'सभी को पढ़ा हुआ चिह्नित करें',
     noNotifications: 'कोई नई सूचना नहीं है।',
     translationUnavailable: 'अनुवाद उपलब्ध नहीं है।',
@@ -2231,6 +2862,17 @@ const hi: LocaleDictionary = {
     errorTitle: 'भुगतान इतिहास लोड नहीं हो सका',
     retry: 'फिर कोशिश करें',
     refresh: 'भुगतान रीफ़्रेश करें',
+    live: 'लाइव',
+    reconnecting: 'फिर से कनेक्ट हो रहा है',
+    lastUpdated: 'अंतिम अपडेट',
+    searchActivity: 'भुगतान गतिविधि खोजें',
+    searchActivityPlaceholder: 'ऑर्डर, ग्राहक या संदर्भ से खोजें',
+    filterActivity: 'गतिविधि का प्रकार',
+    allActivity: 'सभी गतिविधियाँ',
+    paymentsOnly: 'भुगतान',
+    adjustmentsOnly: 'रिफंड और सुधार',
+    noMatchingEntries: 'इन फ़िल्टर से मेल खाती कोई गतिविधि नहीं है।',
+    noMatchingEntriesDescription: 'कोई दूसरा खोज शब्द या गतिविधि का प्रकार चुनकर देखें।',
     empty: 'अभी कोई भुगतान गतिविधि नहीं है।',
     activity: 'हाल की गतिविधि',
     activityLimit: 'हाल की 100 प्रविष्टियाँ दिखाई गई हैं; ऊपर के कुल में पूरा इतिहास शामिल है।',
@@ -2343,7 +2985,8 @@ const hi: LocaleDictionary = {
     custom: 'तारीखें चुनें',
     startDate: 'शुरुआत की तारीख',
     lastIncludedDate: 'आखिरी शामिल तारीख',
-    exclusiveEndHelp: 'चुनी हुई आखिरी तारीख रिपोर्ट में शामिल होगी; डेटाबेस अगली तारीख की शुरुआत को सीमा मानेगा।',
+    exclusiveEndHelp:
+      'चुनी हुई आखिरी तारीख रिपोर्ट में शामिल होगी; डेटाबेस अगली तारीख की शुरुआत को सीमा मानेगा।',
     runReport: 'रिपोर्ट बनाएँ',
     runningReport: 'रिपोर्ट बन रही है…',
     exportCsv: 'CSV डाउनलोड करें',
@@ -2363,7 +3006,8 @@ const hi: LocaleDictionary = {
     estimatedGrossProfit: 'अनुमानित सकल लाभ',
     estimatedNetProfit: 'अनुमानित शुद्ध लाभ',
     profitUnavailable: 'कुछ बेची गई वस्तुओं की खरीद लागत दर्ज नहीं है। लाभ की गणना नहीं हो सकती।',
-    profitEstimateNote: 'लाभ एक अनुमान है: प्राप्त खरीद के दर्ज खर्च का भारित औसत इस्तेमाल होता है। शुरुआती स्टॉक की लागत दर्ज न होने पर शामिल नहीं होगी।',
+    profitEstimateNote:
+      'लाभ एक अनुमान है: प्राप्त खरीद के दर्ज खर्च का भारित औसत इस्तेमाल होता है। शुरुआती स्टॉक की लागत दर्ज न होने पर शामिल नहीं होगी।',
     costCoverageRecorded: 'सभी बेची गई वस्तुओं की दर्ज खरीद लागत उपलब्ध है; लाभ फिर भी अनुमान है।',
     costCoverageIncomplete: 'कुछ बेची गई वस्तुओं की खरीद लागत दर्ज नहीं है; लाभ उपलब्ध नहीं है।',
     productSales: 'वस्तु के अनुसार बिक्री',
@@ -2452,8 +3096,143 @@ const hi: LocaleDictionary = {
   },
   demo: {
     title: 'डिज़ाइन पूर्वावलोकन',
+    workspaceTitle: 'ऐप का इंटरैक्टिव पूर्वावलोकन',
+    customerArea: 'ग्राहकों के लिए',
+    storeArea: 'दुकान प्रबंधन',
+    whatsappContact: 'WhatsApp पर संपर्क करें',
+    whatsappNotConfigured: 'इस पूर्वावलोकन में WhatsApp संपर्क अभी सेट नहीं है।',
+    pages: {
+      storefront: {
+        title: 'उत्पाद देखें',
+        description: 'उपलब्ध मुरमुरा और नाश्ते देखें, फिर अपनी पसंद की चीज़ें कार्ट में जोड़ें।',
+      },
+      cart: {
+        title: 'मेरा कार्ट',
+        description: 'पिकअप का अनुरोध भेजने से पहले मात्रा और अनुमानित कुल राशि जाँचें।',
+      },
+      myOrders: {
+        title: 'मेरे ऑर्डर',
+        description: 'ऑर्डर की स्थिति, पिकअप की तारीख और भुगतान की जानकारी देखें।',
+      },
+      overview: {
+        title: 'दुकान की स्थिति',
+        description: 'चुनी हुई अवधि की बिक्री, ऑर्डर और कम स्टॉक वाली चीज़ें एक जगह देखें।',
+      },
+      orders: {
+        title: 'ऑर्डर',
+        description: 'नए अनुरोध देखें और पिकअप तक हर ऑर्डर की स्थिति अपडेट करें।',
+      },
+      inventory: {
+        title: 'उत्पाद और स्टॉक',
+        description: 'उत्पादों की कीमत और उपलब्ध स्टॉक एक नज़र में जाँचें।',
+      },
+      customers: {
+        title: 'ग्राहक',
+        description: 'ग्राहकों को खोजें और उनके ऑर्डर का इतिहास व कुल राशि देखें।',
+      },
+      feedback: {
+        title: 'ग्राहक समीक्षाएँ',
+        description: 'ग्राहकों की रेटिंग और टिप्पणियाँ एक जगह पढ़ें।',
+      },
+      payments: {
+        title: 'भुगतान',
+        description: 'देखें कि किन ऑर्डर का भुगतान हो चुका है और किनका बाकी है।',
+      },
+      reports: {
+        title: 'बिक्री और खर्च',
+        description: 'चुनी हुई तारीखों में बिक्री और दर्ज खर्चों की तुलना करें।',
+      },
+      staff: {
+        title: 'टीम',
+        description: 'टीम के सदस्यों की जानकारी और सक्रिय स्थिति सँभालें।',
+      },
+      settings: {
+        title: 'सेटिंग्स',
+        description: 'भाषा और रंग थीम चुनें, और पूर्वावलोकन में दुकान का नाम बदलें।',
+      },
+    },
+    openWorkspace: 'पूरा ऐप पूर्वावलोकन देखें',
+    previewLabel: 'नमूना पूर्वावलोकन',
+    paymentMethods: 'भुगतान के तरीके',
+    paymentMethodHint:
+      'ग्राहक ने जिस तरीके से भुगतान किया, उसे चुनें। भुगतान दर्ज करने पर यह तरीका ऑर्डर के साथ सहेजा जाएगा।',
+    paymentSnapshot: 'भुगतान की स्थिति',
+    paymentSnapshotHint: 'इस तारीख सीमा में ऑर्डर या भुगतान रिकॉर्ड बदलने पर ये नमूना आँकड़े तुरंत अपडेट होते हैं।',
+    paidOrderCount: 'पूरी तरह भुगतान किए ऑर्डर',
+    openPaymentCount: 'जिन ऑर्डर का भुगतान बाकी है',
+    metricsSummary: 'सारांश आँकड़े',
+    businessTimeZone: 'समय क्षेत्र',
+    statsRange: 'आँकड़ों की अवधि',
+    rangeToday: 'आज',
+    rangeYesterday: 'कल',
+    range3Days: 'पिछले 3 दिन',
+    range7Days: 'पिछले 7 दिन',
+    range14Days: 'पिछले 14 दिन',
+    range30Days: 'पिछले 30 दिन',
+    range90Days: 'पिछले 90 दिन',
+    range1Year: 'पिछला 1 साल',
+    range2Years: 'पिछले 2 साल',
+    rangeCustom: 'तारीखें चुनें',
+    orderCalendar: 'ऑर्डर कैलेंडर',
+    previousMonth: 'पिछला महीना',
+    nextMonth: 'अगला महीना',
+    noOrdersOnDate: 'इस तारीख पर कोई ऑर्डर नहीं है।',
+    footerShop: 'दुकान',
+    footerManage: 'प्रबंधन',
+    footerFollowUs: 'हमसे जुड़ें',
+    dateFrom: 'शुरुआत की तारीख',
+    dateTo: 'अंतिम तारीख',
+    paidSales: 'प्राप्त बिक्री',
+    totalSales: 'कुल बिक्री',
+    totalOrders: 'ऑर्डर',
+    totalSpent: 'कुल खर्च',
+    rangeError: 'मान्य तारीख सीमा चुनें।',
+    noSalesInRange: 'इस तारीख सीमा में कोई प्राप्त बिक्री नहीं है।',
+    noOrdersInRange: 'इस तारीख सीमा में कोई ऑर्डर नहीं है।',
+    preferenceSaveFailed: 'यह चयन इस डिवाइस पर सेव नहीं हो सका।',
+    storeName: 'दुकान का नाम',
+    settingsIntro: 'दुकान की प्रोफ़ाइल और ऐप की पसंद एक ही जगह पर सँभालें।',
+    settingsPreferences: 'अपना अनुभव चुनें',
+    storeProfile: 'दुकान की प्रोफ़ाइल',
+    storeProfileDescription: 'इस पूर्वावलोकन में दिखने वाला नाम बदलें।',
+    previewWorkspace: 'पूर्वावलोकन कार्यक्षेत्र',
+    sampleOrders: 'नमूना ऑर्डर',
+    storeNameSaved: 'दुकान का नाम इस पूर्वावलोकन में सेव हो गया।',
+    ordersCount: '{{count}} ऑर्डर',
+    staffActive: 'सक्रिय',
+    staffInactive: 'निष्क्रिय',
+    activateStaff: 'सक्रिय करें',
+    deactivateStaff: 'निष्क्रिय करें',
+    feedback: 'रेटिंग और राय',
+    customerFeedback: 'ग्राहकों की राय',
+    downloadApp: 'मोबाइल ऐप पाएँ',
+    downloadOn: 'डाउनलोड करें',
+    getItOn: 'यहाँ पाएँ',
+    mobileAppComingSoon: 'ऐप स्टोर पर जल्द उपलब्ध होगा।',
+    mobileAppUnavailable: 'मोबाइल ऐप अभी प्रकाशित नहीं है। लॉन्च के बाद डाउनलोड लिंक यहाँ दिखेंगे।',
+    averageRating: 'औसत रेटिंग',
+    reviewCount: '{{count}} समीक्षाएँ',
+    ratingBreakdown: 'रेटिंग का विवरण',
+    ratingPrompt: 'अपनी रेटिंग चुनें',
+    ratingChoice: '{{rating}} स्टार रेटिंग',
+    writeFeedback: 'अपना अनुभव साझा करें',
+    feedbackAbout: 'यह राय किस बारे में है?',
+    storeFeedback: 'दुकान का अनुभव',
+    feedbackName: 'नाम (वैकल्पिक)',
+    feedbackComment: 'आपकी राय',
+    feedbackCommentPlaceholder: 'आपको क्या पसंद आया?',
+    submitFeedback: 'राय भेजें',
+    feedbackSubmitted: 'आपकी नमूना राय इस पूर्वावलोकन में जोड़ दी गई।',
+    feedbackGuest: 'पूर्वावलोकन ग्राहक',
+    recentFeedback: 'हाल की समीक्षाएँ',
+    markReviewed: 'समीक्षा किया हुआ चिह्नित करें',
+    markUnreviewed: 'नया चिह्नित करें',
+    feedbackStatusNew: 'नई',
+    feedbackStatusReviewed: 'समीक्षा हुई',
+    noFeedback: 'अभी कोई राय नहीं है।',
     intro: 'ग्राहकों और दुकान के लिए आसान नमूना सुविधाएँ।',
-    previewNotice: 'सिर्फ़ नमूना: ये असली वस्तुएँ, ऑर्डर या कीमतें नहीं हैं।',
+    previewNotice:
+      'केवल पूर्वावलोकन: उत्पाद, ग्राहक, ऑर्डर, स्टॉक, कीमतें और राय नमूना डेटा हैं। कार्रवाइयाँ इसी पूर्वावलोकन में रहती हैं और वास्तविक दुकान तक नहीं पहुँचतीं।',
     sectionTokens: 'रंग और रूप',
     sectionButtons: 'बटन और संकेत',
     sectionInputs: 'जानकारी और मात्रा',
@@ -2476,8 +3255,8 @@ const hi: LocaleDictionary = {
     sampleProductName: 'मुरमुरे की नमूना वस्तु',
     sampleProductDescription: 'सिर्फ़ नमूना जानकारी। यह दुकान की असली वस्तु नहीं है।',
     priceExample: 'कीमत दिखाने का नमूना',
-    photoPlaceholder: 'फ़ोटो का नमूना',
-    photoPlaceholderAlt: 'वस्तु की फ़ोटो की जगह इस्तेमाल किया गया मुरमुरे का चित्र।',
+    photoPlaceholder: 'वस्तु की तस्वीर उपलब्ध नहीं',
+    photoPlaceholderAlt: 'वस्तु की तस्वीर उपलब्ध नहीं।',
     sampleQuantity: 'नमूना मात्रा',
     packUnit: 'पैक',
     previewAvailability: 'नमूने की उपलब्धता',
@@ -2499,18 +3278,28 @@ const hi: LocaleDictionary = {
   },
 };
 
-export const localeDictionaries = { te, en, hi } satisfies Record<LocaleCode, LocaleDictionary>;
+export const localeDictionaries = {
+  te,
+  en,
+  hi,
+  or: odiaLocale,
+  bn: bengaliLocale,
+} satisfies Record<LocaleCode, PartialLocaleDictionary>;
 
 export const translationResources = {
   te: { translation: te },
   en: { translation: en },
   hi: { translation: hi },
+  or: { translation: odiaLocale },
+  bn: { translation: bengaliLocale },
 } as const;
 
 export const localeReviewStatus = {
   te: 'needs-human-review',
   en: 'draft',
   hi: 'needs-human-review',
+  or: 'needs-human-review',
+  bn: 'needs-human-review',
 } as const satisfies Record<LocaleCode, 'draft' | 'needs-human-review'>;
 
 export function isSupportedLocale(value: unknown): value is LocaleCode {
@@ -2531,7 +3320,11 @@ export function createI18nInstance(locale: LocaleCode = DEFAULT_LOCALE) {
   void instance.init({
     resources: translationResources,
     lng: locale,
-    fallbackLng: DEFAULT_LOCALE,
+    fallbackLng: {
+      or: ['en'],
+      bn: ['en'],
+      default: [DEFAULT_LOCALE],
+    },
     supportedLngs: [...SUPPORTED_LOCALES],
     defaultNS: 'translation',
     initAsync: false,

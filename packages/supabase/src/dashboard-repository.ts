@@ -5,17 +5,33 @@ import {
   ShopStaffMemberSchema,
   IdempotencyKeySchema,
 } from '@maramaralu/domain';
-import type {
-  OwnerDashboardResponse,
-  ShopPermission,
-  ShopStaffMember,
-} from '@maramaralu/domain';
+import type { OwnerDashboardResponse, ShopPermission, ShopStaffMember } from '@maramaralu/domain';
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { Database, Json } from './database.types.ts';
 
 const EmailSchema = z.email();
+
+export async function getMyShopPermissions(
+  client: SupabaseClient<Database>,
+  shopId: string,
+): Promise<ShopPermission[]> {
+  const validShopId = IdentifierSchema.parse(shopId);
+  const permissions = ShopPermissionSchema.options;
+  const checks = await Promise.all(
+    permissions.map((requested_permission) =>
+      client.rpc('has_shop_permission', {
+        target_shop_id: validShopId,
+        requested_permission,
+      }),
+    ),
+  );
+  const failedCheck = checks.find(({ error }) => error);
+  if (failedCheck?.error) throw failedCheck.error;
+
+  return permissions.filter((_, index) => checks[index]?.data === true);
+}
 
 function parseJson<T>(schema: z.ZodType<T>, value: Json, label: string): T {
   const result = schema.safeParse(value);

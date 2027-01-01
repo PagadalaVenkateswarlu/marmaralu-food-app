@@ -9,6 +9,15 @@ export {
   saveVoiceGuidancePreference,
 } from './auth-repository.ts';
 export type { AuthAccessSnapshot } from './auth-repository.ts';
+export { listShopStorefronts } from './shop-repository.ts';
+export type { ShopStorefront } from './shop-repository.ts';
+export {
+  acceptShopStaffInvitation,
+  getShopSettings,
+  getMyShopOwnerApplications,
+  updateShopSettings,
+  submitShopOwnerApplication,
+} from './shop-repository.ts';
 export { getCatalogCategories, getCatalogPage, getCatalogProduct } from './catalogue-repository.ts';
 export type { CatalogPage, CatalogProduct } from './catalogue-repository.ts';
 export {
@@ -62,6 +71,7 @@ export {
 } from './finance-repository.ts';
 export type { FinanceAccess, FinanceWorkspace } from './finance-repository.ts';
 export {
+  getMyShopPermissions,
   getOwnerDashboard,
   inviteShopStaff,
   listShopStaff,
@@ -72,13 +82,12 @@ export {
   listMyNotifications,
   markAllNotificationsRead,
   markNotificationRead,
+  parseOrderNotificationDetails,
   registerDevicePushToken,
   removeDevicePushToken,
 } from './notification-repository.ts';
-export {
-  getRealtimePayloadKey,
-  type InAppNotification,
-} from './notification-repository.ts';
+export { getRealtimePayloadKey, type InAppNotification } from './notification-repository.ts';
+export type { OrderNotificationDetails } from './notification-repository.ts';
 export { bindNativeAuthLifecycle, createNativeAuthOptions } from './native-auth-options.ts';
 export type {
   AppLifecycleSource,
@@ -107,10 +116,7 @@ export {
   sendConversationMessage,
 } from './chat-repository.ts';
 export type { ChatMessageView, ConversationView } from './chat-repository.ts';
-export {
-  MockVoiceSpeechProvider,
-  validateVoiceUpload,
-} from './voice-adapter.ts';
+export { MockVoiceSpeechProvider, validateVoiceUpload } from './voice-adapter.ts';
 export type {
   VoiceLocale,
   VoiceMimeType,

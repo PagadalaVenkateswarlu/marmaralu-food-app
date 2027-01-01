@@ -21,13 +21,12 @@ import {
   issueLiveKitToken,
   updateCallSession,
 } from '@maramaralu/supabase';
-import type { LocaleCode } from '@maramaralu/i18n';
 import { Room, RoomEvent } from 'livekit-client';
 
 import { useAuth } from '../../auth/auth-provider';
 import { useLanguage } from '../../i18n/language-provider';
-import { getWebSupabaseEnv } from '../../lib/supabase/public-env';
 import { Button } from '../../components/ui/button';
+import { useShopSelection } from '../../shop/shop-selection-provider';
 import styles from './chat.module.css';
 
 export function ChatWorkspace({
@@ -40,6 +39,7 @@ export function ChatWorkspace({
   const { t } = useTranslation();
   const { locale } = useLanguage();
   const { client, user } = useAuth();
+  const { selectedShopId } = useShopSelection();
   const [conversations, setConversations] = useState<ConversationView[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(conversationId ?? null);
   const [messages, setMessages] = useState<ChatMessageView[]>([]);
@@ -225,6 +225,10 @@ export function ChatWorkspace({
   }
 
   async function startVoiceRecording() {
+    if (locale !== 'te' && locale !== 'en' && locale !== 'hi') {
+      setVoiceError('Voice recording is currently available in Telugu, English, and Hindi.');
+      return;
+    }
     if (!navigator.mediaDevices?.getUserMedia) {
       setVoiceError('Audio recording is not supported in this browser.');
       return;
@@ -263,7 +267,7 @@ export function ChatWorkspace({
         try {
           await createAndUploadVoiceMessage(client, {
             conversationId: selectedId,
-            originalLanguage: locale as 'te' | 'en' | 'hi',
+            originalLanguage: locale,
             mimeType: mimeType as 'audio/webm' | 'audio/mp4',
             sizeBytes: blob.size,
             durationMs,
@@ -291,12 +295,11 @@ export function ChatWorkspace({
     setIsSending(true);
     setError(null);
     try {
-      const shopId = getWebSupabaseEnv().defaultShopId;
-      if (!shopId) throw new Error(t('catalog.shopNotConfigured'));
+      if (!selectedShopId) throw new Error(t('catalog.shopNotConfigured'));
       const conversationId = await openSupportConversation(client, {
-        shopId,
+        shopId: selectedShopId,
         originalText: openDraft,
-        originalLanguage: locale as LocaleCode,
+        originalLanguage: locale,
       });
       setOpenDraft('');
       setSelectedId(conversationId);
@@ -318,7 +321,7 @@ export function ChatWorkspace({
         client,
         selectedId,
         draft,
-        locale as LocaleCode,
+        locale,
       );
       setDraft('');
       await loadMessages(selectedId);

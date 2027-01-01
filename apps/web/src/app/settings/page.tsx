@@ -4,11 +4,9 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 
 import { LanguageSelector } from '../../components/language-selector';
+import { ThemeSelector } from '../../components/theme-selector';
 import { useAuth } from '../../auth/auth-provider';
-import {
-  getVoiceGuidancePreference,
-  saveVoiceGuidancePreference,
-} from '@maramaralu/supabase';
+import { getVoiceGuidancePreference, saveVoiceGuidancePreference } from '@maramaralu/supabase';
 import { useEffect, useState } from 'react';
 
 export default function SettingsPage() {
@@ -44,12 +42,13 @@ export default function SettingsPage() {
         <h1>{t('settings.title')}</h1>
         <p className="ds-intro">{t('settings.description')}</p>
         <p>
-          <Link className="ds-home-link" href="/">
+          <Link className="ds-home-link" href="/products">
             {t('actions.backToStart')}
           </Link>
         </p>
       </header>
       <LanguageSelector />
+      <ThemeSelector />
       <section className="ds-section">
         <h2>{t('settings.voiceGuidance')}</h2>
         <label className="ds-label">
@@ -60,7 +59,11 @@ export default function SettingsPage() {
           />
           {enabled ? t('settings.voiceGuidanceEnabled') : t('settings.voiceGuidanceDisabled')}
         </label>
-        {error ? <p className="ds-error" role="alert">{error}</p> : null}
+        {error ? (
+          <p className="ds-error" role="alert">
+            {error}
+          </p>
+        ) : null}
       </section>
     </main>
   );

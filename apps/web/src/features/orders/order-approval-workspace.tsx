@@ -26,7 +26,7 @@ import {
 } from '@maramaralu/i18n';
 
 import { useAuth } from '../../auth/auth-provider';
-import { getWebSupabaseEnv } from '../../lib/supabase/public-env';
+import { useScopedShopSelection } from '../../shop/shop-selection-provider';
 import {
   Button,
   ConfirmationDialog,
@@ -78,7 +78,10 @@ function availableTransitions(status: OrderStatus): readonly OrderTransitionTarg
 
 export function OrderApprovalWorkspace() {
   const { t, i18n } = useTranslation();
-  const { client, status: authStatus } = useAuth();
+  const { client, memberships, status: authStatus } = useAuth();
+  const { selectedShopId } = useScopedShopSelection(
+    memberships.map((membership) => membership.shopId),
+  );
   const locale = isSupportedLocale(i18n.resolvedLanguage) ? i18n.resolvedLanguage : DEFAULT_LOCALE;
   const [shopId, setShopId] = useState<string | null>(null);
   const [configurationError, setConfigurationError] = useState<string | null>(null);
@@ -107,16 +110,14 @@ export function OrderApprovalWorkspace() {
   const idempotencyKeys = useRef(new Map<string, string>());
 
   const configureShop = useCallback(() => {
-    try {
-      const { defaultShopId } = getWebSupabaseEnv();
-      if (!defaultShopId) throw new Error(t('orderManagement.shopNotConfigured'));
-      setShopId(defaultShopId);
-      setConfigurationError(null);
-    } catch (configurationIssue) {
-      setConfigurationError(errorMessage(configurationIssue));
+    if (!selectedShopId) {
+      setConfigurationError(t('orderManagement.shopNotConfigured'));
       setIsLoading(false);
+      return;
     }
-  }, [t]);
+    setShopId(selectedShopId);
+    setConfigurationError(null);
+  }, [selectedShopId, t]);
 
   useEffect(() => {
     configureShop();

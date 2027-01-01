@@ -95,7 +95,7 @@ export function canAccessProtectedArea(
   area: ProtectedArea,
 ): boolean {
   if (!role) return false;
-  if (area === 'account') return true;
+  if (area === 'account') return role === 'customer';
   if (area === 'orders') return role === 'customer';
   if (area === 'staff') return role === 'staff' || role === 'owner';
   return role === 'owner';

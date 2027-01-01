@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { LanguageCodeSchema } from '@maramaralu/domain';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { Database } from './database.types.ts';
 
 const Identifier = z.string().uuid();
-const Language = z.enum(['te', 'en', 'hi', 'ta', 'kn', 'ml']);
+const Language = LanguageCodeSchema;
 
 export interface ChatMessageView {
   id: string;

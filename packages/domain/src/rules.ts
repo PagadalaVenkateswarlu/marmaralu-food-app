@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import {
+  LanguageCodeSchema,
   MoneyPaiseSchema,
   PositiveQuantitySchema,
   UnitConversionSchema,
@@ -415,7 +416,7 @@ export function getLocalizedProductContent(
   product: Pick<Product, 'name' | 'description' | 'localizedContent'>,
   locale: string,
 ): { name: string; description?: string } {
-  const validLocale = z.enum(['te', 'en', 'hi', 'ta', 'kn', 'ml']).parse(locale);
+  const validLocale = LanguageCodeSchema.parse(locale);
   const localized =
     product.localizedContent?.[validLocale] ??
     product.localizedContent?.en ??
@@ -432,7 +433,7 @@ export function getLocalizedCategoryName(
   category: Pick<ProductCategory, 'name' | 'localizedContent'>,
   locale: string,
 ): string {
-  const validLocale = z.enum(['te', 'en', 'hi', 'ta', 'kn', 'ml']).parse(locale);
+  const validLocale = LanguageCodeSchema.parse(locale);
   return (
     category.localizedContent?.[validLocale]?.name ??
     category.localizedContent?.en?.name ??
@@ -445,7 +446,7 @@ export function getLocalizedSellingUnitName(
   sellingUnit: ProductSellingUnit,
   locale: string,
 ): string {
-  const validLocale = z.enum(['te', 'en', 'hi', 'ta', 'kn', 'ml']).parse(locale);
+  const validLocale = LanguageCodeSchema.parse(locale);
   return (
     sellingUnit.localizedNames?.[validLocale] ??
     sellingUnit.localizedNames?.en ??

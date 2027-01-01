@@ -4,7 +4,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from './database.types.ts';
 
 const Identifier = z.string().uuid();
-type LanguageCode = 'te' | 'en' | 'hi' | 'ta' | 'kn' | 'ml';
+type LanguageCode = 'te' | 'en' | 'hi' | 'ta' | 'kn' | 'ml' | 'or' | 'bn';
+const VoiceLocale = z.enum(['te', 'en', 'hi']);
 const VoiceMime = z.enum([
   'audio/webm',
   'audio/mpeg',
@@ -40,7 +41,7 @@ export async function createAndUploadVoiceMessage(
   client: SupabaseClient<Database>,
   input: {
     conversationId: string;
-    originalLanguage: LanguageCode;
+    originalLanguage: z.infer<typeof VoiceLocale>;
     mimeType: z.infer<typeof VoiceMime>;
     sizeBytes: number;
     durationMs: number;
@@ -50,7 +51,7 @@ export async function createAndUploadVoiceMessage(
   const valid = z
     .object({
       conversationId: Identifier,
-      originalLanguage: z.enum(['te', 'en', 'hi']),
+      originalLanguage: VoiceLocale,
       mimeType: VoiceMime,
       sizeBytes: z.number().int().min(1).max(10485760),
       durationMs: z.number().int().min(1).max(120000),

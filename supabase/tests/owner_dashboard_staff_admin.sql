@@ -3,7 +3,7 @@ begin;
 create schema if not exists extensions;
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(10);
+select extensions.plan(13);
 
 insert into public.shops (id) values
   ('00000000-0000-4000-8000-000000000601'),
@@ -59,6 +59,38 @@ select extensions.is(
   1::bigint,
   'staff invitation creates an invited membership'
 );
+
+reset role;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000613', true);
+set local role authenticated;
+
+select extensions.is(
+  public.accept_shop_staff_invitation('00000000-0000-4000-8000-000000000601') ->> 'status',
+  'active',
+  'invited staff can accept their own shop invitation'
+);
+
+select extensions.is(
+  (select membership_status
+   from public.shop_memberships
+   where shop_id = '00000000-0000-4000-8000-000000000601'
+     and user_id = '00000000-0000-4000-8000-000000000613'),
+  'active',
+  'accepting an invitation activates only that shop membership'
+);
+
+select extensions.throws_ok(
+  $$select public.accept_shop_staff_invitation(
+      '00000000-0000-4000-8000-000000000602'
+    )$$,
+  '22023',
+  null,
+  'staff cannot accept an invitation for another shop'
+);
+
+reset role;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000611', true);
+set local role authenticated;
 
 select extensions.is(
   jsonb_array_length(

@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { DateOnlySchema, MoneyPaiseSchema, TimeOfDaySchema } from '@maramaralu/domain';
+
 import type { Database } from './database.types.ts';
 
 export interface InAppNotification {
@@ -14,6 +16,42 @@ export interface InAppNotification {
   createdAt: string;
 }
 
+const OrderNotificationDetailsSchema = z
+  .object({
+    customerName: z.string().trim().min(1).max(120),
+    customerPhone: z.string().regex(/^\+[1-9][0-9]{7,14}$/u),
+    customerEmail: z.string().max(254).nullable(),
+    customerNote: z.string().max(1000).nullable(),
+    pickupDate: DateOnlySchema,
+    pickupStartTime: TimeOfDaySchema,
+    pickupEndTime: TimeOfDaySchema,
+    pickupTimezone: z.string().trim().min(1).max(100),
+    totalPaise: MoneyPaiseSchema,
+    items: z
+      .array(
+        z
+          .object({
+            productName: z.string().trim().min(1).max(120),
+            quantity: z.number().positive(),
+            unitName: z.string().trim().min(1).max(60),
+            lineTotalPaise: MoneyPaiseSchema,
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(50),
+  })
+  .strict();
+
+export type OrderNotificationDetails = z.infer<typeof OrderNotificationDetailsSchema>;
+
+export function parseOrderNotificationDetails(
+  payload: Record<string, unknown>,
+): OrderNotificationDetails | null {
+  if (!('orderDetails' in payload)) return null;
+  return OrderNotificationDetailsSchema.parse(payload.orderDetails);
+}
+
 export function getRealtimePayloadKey(
   table: 'in_app_notifications' | 'orders',
   recordId: string | null,
@@ -22,9 +60,7 @@ export function getRealtimePayloadKey(
   if (table === 'in_app_notifications') {
     return recordId ? `notification:${recordId}` : `notification:${commitTimestamp}`;
   }
-  return recordId
-    ? `order:${recordId}:${commitTimestamp}`
-    : `order:${commitTimestamp}`;
+  return recordId ? `order:${recordId}:${commitTimestamp}` : `order:${commitTimestamp}`;
 }
 
 const NotificationSchema = z
@@ -79,9 +115,7 @@ export async function markNotificationRead(
   return z.boolean().parse(data);
 }
 
-export async function markAllNotificationsRead(
-  client: SupabaseClient<Database>,
-): Promise<number> {
+export async function markAllNotificationsRead(client: SupabaseClient<Database>): Promise<number> {
   const { data, error } = await client.rpc('mark_all_notifications_read');
   if (error) throw error;
   return z.number().int().nonnegative().parse(data);

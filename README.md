@@ -1,8 +1,8 @@
 # Maramaralu Business Suite
 
-Monorepo foundation for the Telugu-first customer ordering website and mobile app, owner/staff dashboard, and future communications features.
-
-Initial store configured for the starter screens: **Sri Lakshmi Mudi Mill**.
+Telugu-first customer ordering website and Android/iOS app, with owner/staff
+workspaces for catalogue, inventory, order fulfilment, payments, customers and
+reports. The initial shop is **Sri Lakshmi Mudi Mill**.
 
 ## Requirements
 
@@ -20,20 +20,39 @@ Corepack reads the pinned pnpm version from the root `package.json`. Alternative
 
 ## Run locally
 
+Start the local Supabase stack and load the local-only sample shop, catalogue,
+prices and inventory. `db reset` replaces the local database contents.
+
 ```sh
-# Customer website and owner dashboard starter
+corepack pnpm dlx supabase@latest start
+corepack pnpm dlx supabase@latest db reset
+
+# Customer website and owner/staff workspaces
 corepack pnpm dev:web
 
-# Expo app (choose a platform in Expo CLI, or add --android / --ios)
+# Expo app
 corepack pnpm dev:mobile
 ```
 
-The starter screens do not create Supabase clients until a feature uses them.
-Client initialization validates the required public variables and fails with a
-descriptive error if they are missing or invalid. Copy `apps/web/.env.example`
-or `apps/mobile/.env.example` to the corresponding `.env.local` and replace
-the placeholders with values from the Supabase project's Connect dialog before
-using an authenticated feature. Do not commit real credentials.
+For local apps, copy `apps/web/.env.example` to `apps/web/.env.local` and
+`apps/mobile/.env.example` to `apps/mobile/.env.local`. Set the public Supabase
+URL to `http://127.0.0.1:54321`, copy the local `PUBLISHABLE_KEY` from
+`corepack pnpm dlx supabase@latest status -o env`, and use the local seed shop
+UUID `11111111-1111-4111-8111-111111111111` for the relevant
+`*_DEFAULT_SHOP_ID`. The seed file is for local development only and is not a
+production catalogue. Never commit `.env.local` or privileged credentials.
+
+The web and mobile clients validate configuration at startup. Production
+credentials must be configured separately in the hosting/build environments;
+the default shop UUID is optional and only provides a first-pilot fallback.
+Do not copy local Supabase values into production.
+Multi-business staging migrations, owner approval, staff invitation, per-shop
+configuration and the shared app release checklist are documented in
+[`docs/multi-tenant-onboarding.md`](docs/multi-tenant-onboarding.md).
+The homepage's editorial serving photos are illustrative, not product or
+packaging photos; see their license and attribution at
+`apps/web/public/images/storefront/ATTRIBUTION.txt`. Add shop-approved product
+photos to the production catalogue before launch.
 
 ## Quality checks
 
@@ -44,9 +63,13 @@ corepack pnpm test
 corepack pnpm format:check
 ```
 
-The starter screens do not yet implement production business workflows. The
-root test script runs the shared domain, i18n, Supabase helper and web component
-tests.
+The repository includes core customer and owner/staff workflows, database
+migrations and authorization tests. Passing local checks does not make the
+system production-ready by itself: real Auth/Storage/provider configuration,
+store identities/signing, staging migration rehearsal, backups/restore testing,
+and authenticated end-to-end testing are still required. See the
+[release audit](docs/release-audit-32.md) and
+[deployment checklist](docs/deployment.md) before any production rollout.
 
 ## Workspace map
 
@@ -55,7 +78,8 @@ tests.
 - `packages/domain`: shared platform-independent domain package.
 - `packages/i18n`: shared locale package.
 - `packages/supabase`: shared Supabase package boundary.
-- `supabase/migrations`: checked-in schema, RLS and future database migrations.
+- `supabase/migrations`: checked-in schema, RLS and database migrations.
+- `supabase/seeds/dev_seed.sql`: local-only sample shop and catalogue data.
 - `docs`: product architecture and project instructions.
 
 Supabase/PostgreSQL remains the single source of truth. Implement shared business rules and secure state transitions in database policies/functions or trusted server-side code, not as duplicated frontend logic.

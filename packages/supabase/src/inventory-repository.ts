@@ -2,6 +2,7 @@ import {
   CanonicalBaseUnitSchema,
   CategoryLocalizedContentSchema,
   IdentifierSchema,
+  LanguageCodeSchema,
   PositiveQuantitySchema,
   ProductCategorySchema,
   ProductLocalizedContentSchema,
@@ -199,7 +200,7 @@ export async function getInventorySnapshot(
       name: row.name,
       localizedNames: parseJsonContent(
         z.partialRecord(
-          z.enum(['te', 'en', 'hi', 'ta', 'kn', 'ml']),
+          LanguageCodeSchema,
           z.string().trim().min(1).max(60),
         ),
         row.localized_names,

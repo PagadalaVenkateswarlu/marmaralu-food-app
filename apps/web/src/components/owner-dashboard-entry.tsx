@@ -10,13 +10,17 @@ import { useAuth } from '../auth/auth-provider';
 import { getOwnerDashboard } from '@maramaralu/supabase';
 import type { OwnerDashboardResponse } from '@maramaralu/domain';
 import { formatLocaleCurrency, type LocaleCode } from '@maramaralu/i18n';
-import { getWebSupabaseEnv } from '../lib/supabase/public-env';
 import styles from '../features/dashboard/dashboard.module.css';
+import { ShopSelector, useScopedShopSelection } from '../shop/shop-selection-provider';
 
 export function OwnerDashboardEntry() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const { client, profile } = useAuth();
+  const { client, memberships, profile } = useAuth();
+  const ownedShopIds = memberships
+    .filter((membership) => membership.role === 'owner')
+    .map((membership) => membership.shopId);
+  const { selectedShopId } = useScopedShopSelection(ownedShopIds);
   const [error, setError] = useState<string | null>(null);
   const [dashboard, setDashboard] = useState<OwnerDashboardResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -27,15 +31,14 @@ export function OwnerDashboardEntry() {
     setIsLoading(true);
     setError(null);
     try {
-      const shopId = getWebSupabaseEnv().defaultShopId;
-      if (!shopId) throw new Error(t('dashboard.accessDenied'));
-      setDashboard(await getOwnerDashboard(client, shopId));
+      if (!selectedShopId) throw new Error(t('dashboard.accessDenied'));
+      setDashboard(await getOwnerDashboard(client, selectedShopId));
     } catch (issue) {
       setError(issue instanceof Error ? issue.message : t('validation.generic'));
     } finally {
       setIsLoading(false);
     }
-  }, [client, t]);
+  }, [client, selectedShopId, t]);
 
   useEffect(() => {
     void loadDashboard();
@@ -64,23 +67,78 @@ export function OwnerDashboardEntry() {
   }
 
   return (
-    <main className="ds-page">
-      <section className={styles.workspace} aria-busy={isLoading}>
+    <main className={styles.page}>
+      <aside className={styles.sidebar}>
+        <Link className={styles.brand} href="/owner" aria-label={t('app.welcome')}>
+          <span className={styles.brandMark} aria-hidden="true">
+            M
+          </span>
+          <span className={styles.brandName}>Maramaralu</span>
+        </Link>
+        <nav className={styles.sidebarNav} aria-label={t('dashboard.quickActions')}>
+          <Link
+            className={`${styles.navLink} ${styles.navLinkActive}`}
+            href="/owner"
+            aria-current="page"
+          >
+            {t('dashboard.title')}
+          </Link>
+          <Link className={styles.navLink} href="/owner/orders">
+            {t('orderManagement.title')}
+          </Link>
+          <Link className={styles.navLink} href="/owner/inventory">
+            {t('inventory.title')}
+          </Link>
+          <Link className={styles.navLink} href="/staff/customers">
+            {t('customerProfile.customerSearch')}
+          </Link>
+          <Link className={styles.navLink} href="/owner/payments">
+            {t('payments.title')}
+          </Link>
+          <Link className={styles.navLink} href="/owner/finances">
+            {t('finances.title')}
+          </Link>
+          <Link className={styles.navLink} href="/owner/staff">
+            {t('dashboard.staffAdministration')}
+          </Link>
+          <Link className={styles.navLink} href="/owner/settings">
+            {t('tenant.shopSettings')}
+          </Link>
+          <Link className={styles.navLink} href="/staff/connect">
+            Maramaralu Connect
+          </Link>
+        </nav>
+        <Link className={styles.storeLink} href="/products">
+          {t('navigation.home')}
+        </Link>
+      </aside>
+
+      <section className={styles.content} aria-busy={isLoading}>
         <header className={styles.header}>
           <div>
             <p className="ds-eyebrow">{t('auth.ownerDashboard')}</p>
             <h1>{profile?.fullName ?? t('dashboard.title')}</h1>
           </div>
-          <Button type="button" onClick={() => void signOut()}>
-            {t('auth.signOut')}
-          </Button>
+          <div className={styles.headerActions}>
+            <ShopSelector allowedShopIds={ownedShopIds} />
+            <Link className={styles.settingsLink} href="/settings">
+              {t('navigation.settings')}
+            </Link>
+            <Button type="button" variant="secondary" onClick={() => void signOut()}>
+              {t('auth.signOut')}
+            </Button>
+          </div>
         </header>
 
         {isLoading ? <p role="status">{t('auth.loading')}</p> : null}
         {error ? (
           <div className="ds-section ds-stack" role="alert">
             <p className="ds-error">{error}</p>
-            <Button type="button" variant="secondary" onClick={() => setReloadCounter((value) => value + 1)}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setReloadCounter((value) => value + 1)}
+            >
               {t('inventory.retry')}
             </Button>
           </div>
@@ -92,7 +150,9 @@ export function OwnerDashboardEntry() {
               {dashboard.cards.paidSalesTodayPaise !== null ? (
                 <article className={styles.card}>
                   <span>{t('dashboard.paidSalesToday')}</span>
-                  <strong>{formatLocaleCurrency(dashboard.cards.paidSalesTodayPaise, locale)}</strong>
+                  <strong>
+                    {formatLocaleCurrency(dashboard.cards.paidSalesTodayPaise, locale)}
+                  </strong>
                 </article>
               ) : null}
               {dashboard.cards.requestedOrders !== null ? (
@@ -127,16 +187,6 @@ export function OwnerDashboardEntry() {
               ) : null}
             </div>
 
-            <nav className={styles.quickActions} aria-label={t('dashboard.quickActions')}>
-              <Link className={styles.quickAction} href="/owner/orders">{t('orderManagement.title')}</Link>
-              <Link className={styles.quickAction} href="/owner/inventory">{t('inventory.title')}</Link>
-              <Link className={styles.quickAction} href="/owner/payments">{t('payments.title')}</Link>
-              <Link className={styles.quickAction} href="/owner/finances">{t('finances.title')}</Link>
-              <Link className={styles.quickAction} href="/owner/staff">{t('dashboard.staffAdministration')}</Link>
-              <Link className={styles.quickAction} href="/staff/customers">{t('customerProfile.customerSearch')}</Link>
-              <Link className={styles.quickAction} href="/staff/connect">Maramaralu Connect</Link>
-            </nav>
-
             <div className={styles.layout}>
               <section className={styles.section} aria-labelledby="recent-orders">
                 <h2 id="recent-orders">{t('dashboard.recentOrders')}</h2>
@@ -164,7 +214,9 @@ export function OwnerDashboardEntry() {
                     {dashboard.todaysPickupSchedule.map((order) => (
                       <li className={styles.entry} key={order.id}>
                         <strong>{order.orderNumber}</strong>
-                        <span>{order.pickupStartTime}–{order.pickupEndTime}</span>
+                        <span>
+                          {order.pickupStartTime}–{order.pickupEndTime}
+                        </span>
                         <span>{t(`orderStatus.${order.status}`)}</span>
                       </li>
                     ))}
@@ -175,9 +227,15 @@ export function OwnerDashboardEntry() {
               {dashboard.inventorySummary ? (
                 <section className={styles.section} aria-labelledby="inventory-summary">
                   <h2 id="inventory-summary">{t('dashboard.inventorySummary')}</h2>
-                  <p>{dashboard.inventorySummary.totalProducts} {t('catalog.title')}</p>
-                  <p>{dashboard.inventorySummary.lowStockProducts} {t('inventory.lowStock')}</p>
-                  <p>{dashboard.inventorySummary.zeroStockProducts} {t('catalog.status.outOfStock')}</p>
+                  <p>
+                    {dashboard.inventorySummary.totalProducts} {t('catalog.title')}
+                  </p>
+                  <p>
+                    {dashboard.inventorySummary.lowStockProducts} {t('inventory.lowStock')}
+                  </p>
+                  <p>
+                    {dashboard.inventorySummary.zeroStockProducts} {t('catalog.status.outOfStock')}
+                  </p>
                 </section>
               ) : null}
             </div>

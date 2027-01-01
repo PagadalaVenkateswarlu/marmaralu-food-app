@@ -7,18 +7,31 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from './ui';
 import { useAuth } from '../auth/auth-provider';
-import { getOwnerDashboard } from '@maramaralu/supabase';
-import type { OwnerDashboardResponse } from '@maramaralu/domain';
+import { getMyShopPermissions, getOwnerDashboard } from '@maramaralu/supabase';
+import type { OwnerDashboardResponse, ShopPermission } from '@maramaralu/domain';
 import { formatLocaleCurrency, type LocaleCode } from '@maramaralu/i18n';
-import { getWebSupabaseEnv } from '../lib/supabase/public-env';
 import styles from '../features/dashboard/dashboard.module.css';
+import { ShopSelector, useScopedShopSelection } from '../shop/shop-selection-provider';
 
-export function StaffDashboardEntry() {
+const DASHBOARD_PERMISSIONS = new Set<ShopPermission>([
+  'view_orders',
+  'manage_orders',
+  'view_inventory',
+  'manage_inventory',
+  'view_payments',
+  'manage_payments',
+]);
+
+export function StaffDashboardEntry({ accessDenied = false }: { accessDenied?: boolean }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const { client, profile } = useAuth();
+  const { client, memberships, profile } = useAuth();
+  const authorizedShopIds = memberships.map((membership) => membership.shopId);
+  const { selectedShopId } = useScopedShopSelection(authorizedShopIds);
   const [error, setError] = useState<string | null>(null);
   const [dashboard, setDashboard] = useState<OwnerDashboardResponse | null>(null);
+  const [permissions, setPermissions] = useState<ShopPermission[]>([]);
+  const [shopRole, setShopRole] = useState<'staff' | 'owner' | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [reloadCounter, setReloadCounter] = useState(0);
 
@@ -26,16 +39,26 @@ export function StaffDashboardEntry() {
     if (!client) return;
     setIsLoading(true);
     setError(null);
+    setDashboard(null);
+    setPermissions([]);
+    setShopRole(null);
     try {
-      const shopId = getWebSupabaseEnv().defaultShopId;
-      if (!shopId) throw new Error(t('dashboard.accessDenied'));
-      setDashboard(await getOwnerDashboard(client, shopId));
+      if (!selectedShopId) throw new Error(t('dashboard.accessDenied'));
+      const membership = memberships.find(({ shopId }) => shopId === selectedShopId);
+      if (!membership) throw new Error(t('dashboard.accessDenied'));
+      setShopRole(membership.role);
+      if (membership.role === 'staff') {
+        const nextPermissions = await getMyShopPermissions(client, selectedShopId);
+        setPermissions(nextPermissions);
+        if (!nextPermissions.some((permission) => DASHBOARD_PERMISSIONS.has(permission))) return;
+      }
+      setDashboard(await getOwnerDashboard(client, selectedShopId));
     } catch (issue) {
       setError(issue instanceof Error ? issue.message : t('validation.generic'));
     } finally {
       setIsLoading(false);
     }
-  }, [client, t]);
+  }, [client, memberships, selectedShopId, t]);
 
   useEffect(() => {
     void loadDashboard();
@@ -48,6 +71,18 @@ export function StaffDashboardEntry() {
   }, []);
 
   const locale = (i18n.resolvedLanguage ?? i18n.language) as LocaleCode;
+  const canViewOrders =
+    shopRole === 'owner' ||
+    permissions.includes('view_orders') ||
+    permissions.includes('manage_orders');
+  const canViewInventory =
+    shopRole === 'owner' ||
+    permissions.includes('view_inventory') ||
+    permissions.includes('manage_inventory');
+  const canViewCustomers =
+    shopRole === 'owner' ||
+    permissions.includes('view_customers') ||
+    permissions.includes('manage_customers');
 
   async function signOut() {
     setError(null);
@@ -71,19 +106,39 @@ export function StaffDashboardEntry() {
             <p className="ds-eyebrow">{t('auth.staffDashboard')}</p>
             <h1>{profile?.fullName ?? t('dashboard.title')}</h1>
           </div>
-          <Button type="button" onClick={() => void signOut()}>
-            {t('auth.signOut')}
-          </Button>
+          <div className={styles.headerActions}>
+            <ShopSelector allowedShopIds={authorizedShopIds} />
+            <Button type="button" onClick={() => void signOut()}>
+              {t('auth.signOut')}
+            </Button>
+          </div>
         </header>
 
         {isLoading ? <p role="status">{t('auth.loading')}</p> : null}
+        {accessDenied ? (
+          <p className="ds-error" role="alert">
+            {t('dashboard.accessDenied')}
+          </p>
+        ) : null}
         {error ? (
           <div className="ds-section ds-stack" role="alert">
             <p className="ds-error">{error}</p>
-            <Button type="button" variant="secondary" onClick={() => setReloadCounter((value) => value + 1)}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setReloadCounter((value) => value + 1)}
+            >
               {t('inventory.retry')}
             </Button>
           </div>
+        ) : null}
+
+        {shopRole === 'staff' && !isLoading && !error && !dashboard ? (
+          <p className="ds-muted" role="status">
+            {permissions.length === 0
+              ? t('dashboard.staffNoPermissions')
+              : t('dashboard.staffNoDashboardAccess')}
+          </p>
         ) : null}
 
         {dashboard ? (
@@ -92,7 +147,9 @@ export function StaffDashboardEntry() {
               {dashboard.cards.paidSalesTodayPaise !== null ? (
                 <article className={styles.card}>
                   <span>{t('dashboard.paidSalesToday')}</span>
-                  <strong>{formatLocaleCurrency(dashboard.cards.paidSalesTodayPaise, locale)}</strong>
+                  <strong>
+                    {formatLocaleCurrency(dashboard.cards.paidSalesTodayPaise, locale)}
+                  </strong>
                 </article>
               ) : null}
               {dashboard.cards.requestedOrders !== null ? (
@@ -127,13 +184,6 @@ export function StaffDashboardEntry() {
               ) : null}
             </div>
 
-            <nav className={styles.quickActions} aria-label={t('dashboard.quickActions')}>
-              <Link className={styles.quickAction} href="/staff/orders">{t('fulfilment.title')}</Link>
-              <Link className={styles.quickAction} href="/staff/inventory">{t('inventory.title')}</Link>
-              <Link className={styles.quickAction} href="/staff/customers">{t('customerProfile.customerSearch')}</Link>
-              <Link className={styles.quickAction} href="/staff/connect">Maramaralu Connect</Link>
-            </nav>
-
             <div className={styles.layout}>
               <section className={styles.section}>
                 <h2>{t('dashboard.recentOrders')}</h2>
@@ -160,7 +210,9 @@ export function StaffDashboardEntry() {
                     {dashboard.todaysPickupSchedule.map((order) => (
                       <li className={styles.entry} key={order.id}>
                         <strong>{order.orderNumber}</strong>
-                        <span>{order.pickupStartTime}–{order.pickupEndTime}</span>
+                        <span>
+                          {order.pickupStartTime}–{order.pickupEndTime}
+                        </span>
                         <span>{t(`orderStatus.${order.status}`)}</span>
                       </li>
                     ))}
@@ -169,6 +221,29 @@ export function StaffDashboardEntry() {
               </section>
             </div>
           </>
+        ) : null}
+
+        {!isLoading && !error && shopRole !== null ? (
+          <nav className={styles.quickActions} aria-label={t('dashboard.quickActions')}>
+            {canViewOrders ? (
+              <Link className={styles.quickAction} href="/staff/orders">
+                {t('fulfilment.title')}
+              </Link>
+            ) : null}
+            {canViewInventory ? (
+              <Link className={styles.quickAction} href="/staff/inventory">
+                {t('inventory.title')}
+              </Link>
+            ) : null}
+            {canViewCustomers ? (
+              <Link className={styles.quickAction} href="/staff/customers">
+                {t('customerProfile.customerSearch')}
+              </Link>
+            ) : null}
+            <Link className={styles.quickAction} href="/staff/connect">
+              Maramaralu Connect
+            </Link>
+          </nav>
         ) : null}
       </section>
     </main>

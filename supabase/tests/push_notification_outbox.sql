@@ -3,7 +3,7 @@ begin;
 create schema if not exists extensions;
 create extension if not exists pgtap with schema extensions;
 
-select extensions.plan(8);
+select extensions.plan(9);
 
 insert into public.shops (id) values
   ('00000000-0000-4000-8000-000000000901');
@@ -67,6 +67,21 @@ select extensions.is(
    where event_type = 'order_status_accepted'),
   3::bigint,
   'order acceptance enqueues customer, staff and owner push intents'
+);
+
+update public.orders
+set status = 'preparing'
+where id = '00000000-0000-4000-8000-000000000931';
+
+update public.orders
+set status = 'ready'
+where id = '00000000-0000-4000-8000-000000000931';
+
+select extensions.is(
+  (select count(*) from public.notification_outbox
+   where event_type = 'order_status_ready'),
+  3::bigint,
+  'ready status enqueues customer, staff and owner push intents'
 );
 
 insert into public.payments (

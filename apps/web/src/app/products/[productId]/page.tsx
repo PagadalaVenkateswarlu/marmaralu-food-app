@@ -29,13 +29,14 @@ import {
 import { addWebOrderDraftItem } from '../../../features/orders/order-draft-storage';
 import { useLanguage } from '../../../i18n/language-provider';
 import { createWebSupabaseBrowserClient } from '../../../lib/supabase/client';
-import { getWebSupabaseEnv } from '../../../lib/supabase/public-env';
 import { VoiceGuidanceButton } from '../../../components/voice-guidance-button';
+import { useShopSelection } from '../../../shop/shop-selection-provider';
 
 export default function ProductDetailPage() {
   const { t } = useTranslation();
   const router = useRouter();
   const { locale } = useLanguage();
+  const { selectedShopId } = useShopSelection();
   const params = useParams<{ productId: string }>();
   const [item, setItem] = useState<CatalogProduct | null>(null);
   const [selectedUnitId, setSelectedUnitId] = useState('');
@@ -53,11 +54,10 @@ export default function ProductDetailPage() {
     setLoading(true);
     setError(null);
     try {
-      const { defaultShopId } = getWebSupabaseEnv();
-      if (!defaultShopId) throw new Error(t('catalog.shopNotConfigured'));
-      setShopId(defaultShopId);
+      if (!selectedShopId) throw new Error(t('catalog.shopNotConfigured'));
+      setShopId(selectedShopId);
       const client = createWebSupabaseBrowserClient();
-      const result = await getCatalogProduct(client, defaultShopId, params.productId, locale);
+      const result = await getCatalogProduct(client, selectedShopId, params.productId, locale);
       if (requestNumber !== requestRef.current) return;
       setItem(result);
       if (result?.product.sellingUnits[0]) {
@@ -71,7 +71,7 @@ export default function ProductDetailPage() {
     } finally {
       if (requestNumber === requestRef.current) setLoading(false);
     }
-  }, [locale, params.productId, t]);
+  }, [locale, params.productId, selectedShopId, t]);
 
   useEffect(() => {
     void loadProduct();

@@ -12,9 +12,9 @@ import {
 } from '@maramaralu/supabase';
 
 import { useAuth } from '../../auth/auth-provider';
-import { getWebSupabaseEnv } from '../../lib/supabase/public-env';
 import { Button } from '../../components/ui/button';
 import { TextInput } from '../../components/ui/text-input';
+import { ShopSelector, useScopedShopSelection } from '../../shop/shop-selection-provider';
 import styles from './staff-admin.module.css';
 
 const PERMISSIONS: ShopPermission[] = [
@@ -33,7 +33,11 @@ const PERMISSIONS: ShopPermission[] = [
 
 export function StaffAdminWorkspace() {
   const { t } = useTranslation();
-  const { client } = useAuth();
+  const { client, memberships } = useAuth();
+  const ownerShopIds = memberships
+    .filter((membership) => membership.role === 'owner')
+    .map((membership) => membership.shopId);
+  const { selectedShopId } = useScopedShopSelection(ownerShopIds);
   const inviteKey = useRef<string | null>(null);
   const [shopId, setShopId] = useState('');
   const [staff, setStaff] = useState<ShopStaffMember[]>([]);
@@ -58,16 +62,14 @@ export function StaffAdminWorkspace() {
   }, [client, t]);
 
   useEffect(() => {
-    try {
-      const nextShopId = getWebSupabaseEnv().defaultShopId;
-      if (!nextShopId) throw new Error(t('dashboard.accessDenied'));
-      setShopId(nextShopId);
-      void load(nextShopId);
-    } catch (issue) {
-      setError(issue instanceof Error ? issue.message : t('validation.generic'));
+    if (!selectedShopId) {
+      setError(t('dashboard.accessDenied'));
       setIsLoading(false);
+      return;
     }
-  }, [load, t]);
+    setShopId(selectedShopId);
+    void load(selectedShopId);
+  }, [load, selectedShopId, t]);
 
   function togglePermission(permission: ShopPermission) {
     setPermissions((current) =>
@@ -137,7 +139,10 @@ export function StaffAdminWorkspace() {
   return (
     <main className="ds-page">
       <section className={styles.workspace}>
-        <h1>{t('dashboard.staffAdministration')}</h1>
+        <header className={styles.header}>
+          <h1>{t('dashboard.staffAdministration')}</h1>
+          <ShopSelector allowedShopIds={ownerShopIds} />
+        </header>
         {error ? <p className="ds-error" role="alert">{error}</p> : null}
         {success ? <p className="ds-success" role="status">{success}</p> : null}
 

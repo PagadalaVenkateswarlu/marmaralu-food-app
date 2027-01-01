@@ -8,13 +8,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { productId } = await params;
   return {
-    title: 'Product | Sri Lakshmi Mudi Mill',
+    title: 'Product | Maramaralu Business Suite',
     description: 'View product details, availability and pickup options.',
     alternates: {
       canonical: `/products/${encodeURIComponent(productId)}`,
     },
     openGraph: {
-      title: 'Product | Sri Lakshmi Mudi Mill',
+      title: 'Product | Maramaralu Business Suite',
       description: 'View product details, availability and pickup options.',
       type: 'website',
     },

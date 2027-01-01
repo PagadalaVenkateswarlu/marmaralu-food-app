@@ -6,7 +6,7 @@ import { isSupportedLocale, localeMetadata, SUPPORTED_LOCALES } from '@maramaral
 import { useLanguage } from '../../i18n/language-provider';
 import { colors, radii, spacing, touchTarget, typography } from '../../theme/tokens';
 
-export function LanguageSelector() {
+export function LanguageSelector({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
   const { locale, ready, profileConnected, preferenceIssue, selectLocale } = useLanguage();
   const [selectionFailed, setSelectionFailed] = useState(false);
@@ -25,12 +25,17 @@ export function LanguageSelector() {
   }
 
   return (
-    <View style={styles.container}>
-      <Text accessibilityRole="header" style={styles.heading}>
-        {t('language.choose')}
-      </Text>
-      <Text style={styles.label}>{t('language.label')}</Text>
-      <View style={styles.options} accessibilityLabel={t('accessibility.languageSelector')}>
+    <View style={[styles.container, compact && styles.compactContainer]}>
+      {!compact ? (
+        <Text accessibilityRole="header" style={styles.heading}>
+          {t('language.choose')}
+        </Text>
+      ) : null}
+      <Text style={[styles.label, compact && styles.compactLabel]}>{t('language.label')}</Text>
+      <View
+        style={[styles.options, compact && styles.compactOptions]}
+        accessibilityLabel={t('accessibility.languageSelector')}
+      >
         {SUPPORTED_LOCALES.map((supportedLocale) => {
           const selected = locale === supportedLocale;
           return (
@@ -41,7 +46,11 @@ export function LanguageSelector() {
               accessibilityState={{ disabled: !ready, selected }}
               disabled={!ready}
               onPress={() => void handleSelect(supportedLocale)}
-              style={[styles.option, selected && styles.optionSelected]}
+              style={[
+                styles.option,
+                compact && styles.compactOption,
+                selected && styles.optionSelected,
+              ]}
             >
               <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
                 {localeMetadata[supportedLocale].nativeName}
@@ -51,10 +60,14 @@ export function LanguageSelector() {
           );
         })}
       </View>
-      <Text style={styles.help}>{t('help.language')}</Text>
-      <Text style={styles.note}>
-        {profileConnected ? t('language.profileConnected') : t('language.profileNotConnected')}
-      </Text>
+      {!compact ? (
+        <>
+          <Text style={styles.help}>{t('help.language')}</Text>
+          <Text style={styles.note}>
+            {profileConnected ? t('language.profileConnected') : t('language.profileNotConnected')}
+          </Text>
+        </>
+      ) : null}
       {selectionSaved ? (
         <Text accessibilityLiveRegion="polite" style={styles.success}>
           {t('language.savedOnDevice')}
@@ -85,6 +98,15 @@ const styles = StyleSheet.create({
     borderRadius: radii.medium,
     backgroundColor: colors.background,
   },
+  compactContainer: {
+    width: 'auto',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    padding: 0,
+    borderWidth: 0,
+    backgroundColor: 'transparent',
+  },
   heading: {
     color: colors.text,
     fontSize: typography.subheading,
@@ -95,10 +117,18 @@ const styles = StyleSheet.create({
     fontSize: typography.body,
     fontWeight: '700',
   },
+  compactLabel: {
+    color: colors.muted,
+    fontSize: typography.small,
+  },
   options: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
+  },
+  compactOptions: {
+    flexWrap: 'nowrap',
+    gap: spacing.xs,
   },
   option: {
     minHeight: touchTarget,
@@ -108,6 +138,10 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radii.small,
     backgroundColor: colors.surface,
+  },
+  compactOption: {
+    minHeight: 36,
+    paddingHorizontal: spacing.sm,
   },
   optionSelected: {
     borderColor: colors.primary,

@@ -31,14 +31,21 @@ import {
   ProductCard,
   TextInputField,
 } from '../../src/components/ui';
-import { getNativeSupabaseEnv } from '../../src/lib/supabase/public-env';
 import { getMobileSupabaseClient } from '../../src/lib/supabase/client';
 import { useLanguage } from '../../src/i18n/language-provider';
+import { useShopSelection } from '../../src/shop/shop-selection-provider';
 import { colors, spacing, typography } from '../../src/theme/tokens';
 
 export default function ProductsScreen() {
   const { t } = useTranslation();
   const { locale } = useLanguage();
+  const {
+    shops,
+    selectedShopId,
+    isLoading: storesLoading,
+    error: storesError,
+    selectShop,
+  } = useShopSelection();
   const [shopId, setShopId] = useState<string | null>(null);
   const [categories, setCategories] = useState<ProductCategory[]>([]);
   const [catalog, setCatalog] = useState<CatalogPageData | null>(null);
@@ -53,14 +60,17 @@ export default function ProductsScreen() {
 
   useEffect(() => {
     try {
-      const { defaultShopId } = getNativeSupabaseEnv();
-      if (!defaultShopId) throw new Error(t('catalog.shopNotConfigured'));
-      setShopId(defaultShopId);
+      setShopId(selectedShopId);
+      setError(
+        storesError ??
+          (!selectedShopId && !storesLoading ? t('catalog.shopNotConfigured') : null),
+      );
+      setLoading(storesLoading || Boolean(selectedShopId));
     } catch (initError) {
       setError(initError instanceof Error ? initError.message : t('validation.generic'));
       setLoading(false);
     }
-  }, [t]);
+  }, [selectedShopId, storesError, storesLoading, t]);
 
   useEffect(() => {
     if (!shopId) return;
@@ -162,6 +172,34 @@ export default function ProductsScreen() {
       <Text accessibilityRole="header" style={styles.heading}>
         {t('catalog.title')}
       </Text>
+      {shops.length > 1 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.categories}
+          accessibilityLabel={t('tenant.chooseShop')}
+        >
+          {shops.map((shop) => (
+            <Pressable
+              key={shop.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: selectedShopId === shop.id }}
+              onPress={() => {
+                selectShop(shop.id);
+                setPage(1);
+              }}
+              style={[
+                styles.categoryButton,
+                selectedShopId === shop.id && styles.categorySelected,
+              ]}
+            >
+              <Text style={styles.categoryButtonText}>
+                {shop.city ? `${shop.name} · ${shop.city}` : shop.name}
+              </Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      ) : null}
       <TextInputField
         label={t('catalog.search')}
         value={search}

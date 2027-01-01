@@ -43,7 +43,7 @@ import type { FinancialDatePreset, FinancialReportResponse } from '@maramaralu/d
 
 import { useAuth } from '../../auth/auth-provider';
 import { Button, EmptyState, ErrorState, LoadingState, TextInput } from '../../components/ui';
-import { getWebSupabaseEnv } from '../../lib/supabase/public-env';
+import { useScopedShopSelection } from '../../shop/shop-selection-provider';
 import styles from './financial-workspace.module.css';
 
 type PurchaseLineDraft = {
@@ -116,7 +116,10 @@ function downloadReportCsv(
 
 export function FinancialWorkspace() {
   const { t, i18n } = useTranslation();
-  const { client, status: authStatus } = useAuth();
+  const { client, memberships, status: authStatus } = useAuth();
+  const { selectedShopId } = useScopedShopSelection(
+    memberships.map((membership) => membership.shopId),
+  );
   const locale = isSupportedLocale(i18n.resolvedLanguage) ? i18n.resolvedLanguage : DEFAULT_LOCALE;
   const [shopId, setShopId] = useState<string | null>(null);
   const [configurationError, setConfigurationError] = useState<string | null>(null);
@@ -152,16 +155,14 @@ export function FinancialWorkspace() {
   const operationKeys = useRef(new Map<string, string>());
 
   const configureShop = useCallback(() => {
-    try {
-      const { defaultShopId } = getWebSupabaseEnv();
-      if (!defaultShopId) throw new Error(t('finances.errorTitle'));
-      setShopId(defaultShopId);
-      setConfigurationError(null);
-    } catch (issue) {
-      setConfigurationError(errorMessage(issue));
+    if (!selectedShopId) {
+      setConfigurationError(t('finances.errorTitle'));
       setIsLoading(false);
+      return;
     }
-  }, [t]);
+    setShopId(selectedShopId);
+    setConfigurationError(null);
+  }, [selectedShopId, t]);
 
   const loadWorkspace = useCallback(async () => {
     if (!client || !shopId) return;

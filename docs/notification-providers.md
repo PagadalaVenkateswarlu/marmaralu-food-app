@@ -11,6 +11,21 @@ success or retry/dead-letter state.
 Push previews contain only event type and order/product identity; they never
 contain amount, phone number or address.
 
+## Order alerts
+
+Order requests create private in-app alerts for the customer and for active
+owners/staff authorized to view orders. Staff alerts include the customer
+name, phone, optional email, order items, pickup window, total and customer
+note. Customer alerts contain only their order identity and lifecycle status.
+The initial staff alert is committed after the order items so its summary is
+complete.
+
+Customers receive in-app updates when an order is accepted or ready. Push
+delivery additionally requires a registered device token and the scheduled
+outbox worker. Staff can tap the phone number in an order alert to call the
+customer; automated calls are not enabled because no voice provider and
+customer call-consent flow are configured.
+
 ## Expo push
 
 1. Create an Expo/EAS project and configure native push credentials.

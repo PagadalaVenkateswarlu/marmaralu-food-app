@@ -26,13 +26,14 @@ import {
 import { addMobileOrderDraftItem } from '../../src/features/orders/order-draft-storage';
 import { useLanguage } from '../../src/i18n/language-provider';
 import { getMobileSupabaseClient } from '../../src/lib/supabase/client';
-import { getNativeSupabaseEnv } from '../../src/lib/supabase/public-env';
+import { useShopSelection } from '../../src/shop/shop-selection-provider';
 import { colors, radii, spacing, typography } from '../../src/theme/tokens';
 
 export default function ProductDetailScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { locale } = useLanguage();
+  const { selectedShopId } = useShopSelection();
   const { productId } = useLocalSearchParams<{ productId: string }>();
   const [item, setItem] = useState<CatalogProduct | null>(null);
   const [selectedUnitId, setSelectedUnitId] = useState('');
@@ -50,12 +51,11 @@ export default function ProductDetailScreen() {
     setLoading(true);
     setError(null);
     try {
-      const { defaultShopId } = getNativeSupabaseEnv();
-      if (!defaultShopId) throw new Error(t('catalog.shopNotConfigured'));
-      setShopId(defaultShopId);
+      if (!selectedShopId) throw new Error(t('catalog.shopNotConfigured'));
+      setShopId(selectedShopId);
       const result = await getCatalogProduct(
         getMobileSupabaseClient(),
-        defaultShopId,
+        selectedShopId,
         productId,
         locale,
       );
@@ -72,7 +72,7 @@ export default function ProductDetailScreen() {
     } finally {
       if (requestNumber === requestRef.current) setLoading(false);
     }
-  }, [locale, productId, t]);
+  }, [locale, productId, selectedShopId, t]);
 
   useEffect(() => {
     void loadProduct();

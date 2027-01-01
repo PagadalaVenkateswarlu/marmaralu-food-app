@@ -44,7 +44,7 @@ import {
   StatusBadge,
   TextInput,
 } from '../../components/ui';
-import { getWebSupabaseEnv } from '../../lib/supabase/public-env';
+import { useScopedShopSelection } from '../../shop/shop-selection-provider';
 import styles from './order-fulfilment.module.css';
 
 type PaymentForm = {
@@ -84,7 +84,10 @@ function paymentFormFor(orderId: string, forms: Record<string, PaymentForm>): Pa
 
 export function OrderFulfilmentWorkspace() {
   const { t, i18n } = useTranslation();
-  const { client, status: authStatus } = useAuth();
+  const { client, memberships, status: authStatus } = useAuth();
+  const { selectedShopId } = useScopedShopSelection(
+    memberships.map((membership) => membership.shopId),
+  );
   const locale = isSupportedLocale(i18n.resolvedLanguage) ? i18n.resolvedLanguage : DEFAULT_LOCALE;
   const [shopId, setShopId] = useState<string | null>(null);
   const [configurationError, setConfigurationError] = useState<string | null>(null);
@@ -113,16 +116,14 @@ export function OrderFulfilmentWorkspace() {
   const paymentIdempotencyKeys = useRef(new Map<string, string>());
 
   const configureShop = useCallback(() => {
-    try {
-      const { defaultShopId } = getWebSupabaseEnv();
-      if (!defaultShopId) throw new Error(t('orderManagement.shopNotConfigured'));
-      setShopId(defaultShopId);
-      setConfigurationError(null);
-    } catch (configurationIssue) {
-      setConfigurationError(messageFromError(configurationIssue));
+    if (!selectedShopId) {
+      setConfigurationError(t('orderManagement.shopNotConfigured'));
       setIsLoading(false);
+      return;
     }
-  }, [t]);
+    setShopId(selectedShopId);
+    setConfigurationError(null);
+  }, [selectedShopId, t]);
 
   useEffect(() => {
     configureShop();

@@ -1,17 +1,20 @@
 # Production deployment checklist
 
-## Current local state
+## Deployment status
 
-- Supabase CLI is authenticated and linked to project ref
-  `ufddlsojjgjmbpjizbjc` (environment reported by CLI as production).
-- Remote migration history currently reports no migrations applied. The complete
-  checked-in migration set is pending.
-- Vercel CLI is not authenticated in this environment. No Vercel project was
-  linked or deployed.
-- The workspace build, lint, typecheck and tests pass locally.
+As of 2027-01-01, the owner reports that a Supabase project exists and the
+first web version is deployed to Vercel. This workspace has not independently
+verified the live deployment, project settings, environment variables or
+remote migration history because no production URL or read-only dashboard
+access was provided. The deployment statuses in
+[`release-audit-32.md`](./release-audit-32.md) are an older snapshot, not a
+current live audit.
 
-Do not apply migrations or deploy customer-facing production until a staging
-project, production approval and real environment variables are confirmed.
+Before the next production release, verify the latest successful Vercel
+deployment and commit, production domain and environment-variable assignments,
+and Supabase's applied migration history. Never expose environment-variable
+values or secrets in screenshots or chat. Apply newer migrations only through
+the staging-first workflow below and after explicit production approval.
 
 ## Local Supabase
 
@@ -51,22 +54,56 @@ secrets, plus a GitHub Environment with manual approval for production.
 
 ## Vercel setup
 
+1. Import this repository as a Vercel project and set **Root Directory** to
+   `apps/web`. Enable **Include source files outside of the Root Directory** so
+   the build can read the shared `packages/*` workspace packages.
+2. Keep the detected Next.js framework and automatic output directory. Set the
+   install command to `corepack pnpm install --frozen-lockfile` and the build
+   command to `corepack pnpm exec next build`. Use Node.js 24.x (24.3 or newer)
+   and the repository's pnpm 10.34.11 package manager.
+3. Add the environment variables below under **Project Settings → Environment
+   Variables** for Development, Preview and Production. Give Preview a
+   separate staging Supabase project; do not point preview deployments at
+   production customer data.
+
+Required:
+
+| Variable                               | Value                                                         |
+| -------------------------------------- | ------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase **Project URL** (HTTPS)                              |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase **Publishable key** beginning with `sb_publishable_` |
+
+Optional first-pilot fallback:
+
+| Variable                      | Value                           |
+| ----------------------------- | ------------------------------- |
+| `NEXT_PUBLIC_DEFAULT_SHOP_ID` | Public UUID of the initial shop |
+
+These public values are read by the shared client/server setup used by the
+sign-in page and authenticated pages; there are no per-page Supabase keys.
+Only the publishable key belongs in `NEXT_PUBLIC_*`. Never add a service-role
+key, database password, OAuth client secret, SMTP password, or SMS-provider
+secret to the Vercel web project.
+
+Then connect the production domain, deploy to Preview first, verify sign-in,
+sign-up, callback and protected pages, and only then promote a production
+deployment:
+
 ```sh
 corepack pnpm dlx vercel@latest login
+# Run from the monorepo root, then select this repository's web project.
 corepack pnpm dlx vercel@latest link
 corepack pnpm dlx vercel@latest env add NEXT_PUBLIC_SUPABASE_URL production
 corepack pnpm dlx vercel@latest env add NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY production
-corepack pnpm dlx vercel@latest env add NEXT_PUBLIC_DEFAULT_SHOP_ID production
 corepack pnpm dlx vercel@latest --prod
 ```
 
-Set environment-specific values in Vercel Project Settings:
-
-- Production: production Supabase URL/publishable key and production shop UUID.
-- Preview: a separate staging Supabase project or preview database. Never reuse
-  production customer data.
-- Disable real SMS/push/WhatsApp/LiveKit providers in preview unless the preview
-  environment is intentionally isolated and provider sandbox credentials exist.
+Repeat `env add` for Preview and Development with the appropriate project
+values, or enter values in the dashboard. Add `NEXT_PUBLIC_DEFAULT_SHOP_ID`
+only if a first-pilot fallback is desired; it is not required now that
+customers select a store.
+Redeploy after changing environment variables because Next.js public values
+are embedded at build time.
 
 Do not commit a `.env`, service-role key, LiveKit secret or provider key.
 
@@ -75,15 +112,49 @@ Do not commit a `.env`, service-role key, LiveKit secret or provider key.
 In Supabase Auth settings:
 
 - Set Site URL to the production HTTPS web origin.
-- Add exact local, Vercel preview and production redirect URLs.
+- Add the exact local, Vercel Preview, production and custom-domain redirect
+  URLs used by the app, including `/auth/callback`. The app also uses
+  `/auth/callback?next=/auth/update-password` for password recovery; the
+  callback validates `next` as a local path before redirecting.
 - Configure phone/SMS only with an approved provider.
 - Configure email SMTP and recovery redirect URLs.
-- OAuth providers, if enabled later, require exact callback URLs.
+- Google, Facebook and X OAuth require provider credentials in Supabase Auth,
+  the Supabase project's `/auth/v1/callback` registered with each provider,
+  and the app's `/auth/callback` allowlisted for post-login redirects. Never
+  put provider secrets in `NEXT_PUBLIC_*` variables.
 - CORS is controlled by Supabase allowed origins where required; do not use
   wildcard settings for privileged operations.
 - Add and verify required Storage buckets:
   `expense-receipts`, `chat-attachments`, `voice-messages`.
 - Keep public buckets off unless a public storefront asset requires one.
+
+For this app's real sign-in/sign-up flow:
+
+1. In **Authentication → Sign In / Providers**, enable Phone and configure a
+   production SMS provider and OTP template. Customer sign-in creates or
+   verifies a Supabase phone account; test real delivery and rate limits with
+   a staging project before launch.
+2. Enable Email and Password. Configure a verified SMTP sender and confirmation
+   and password-recovery templates so their links return to
+   `https://YOUR_DOMAIN/auth/callback`. The recovery link then continues to
+   `/auth/update-password`.
+3. If enabling Google, Facebook or X, create OAuth credentials with that
+   provider. Register
+   `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback` as the provider's
+   redirect URI; put the client ID/secret in Supabase Auth's provider settings.
+   Add the app's production and preview `/auth/callback` URLs to Supabase's
+   redirect allowlist.
+4. Customer profiles must verify their phone during onboarding. Public email
+   or social sign-up creates only an ordinary account: it does **not** grant
+   staff/owner access. Assign staff membership and permissions using a trusted
+   owner/admin workflow after migrations are applied.
+5. Apply and verify the checked-in Supabase migrations in a staging project
+   first. Store selection uses the public store directory; the optional
+   default shop UUID is only a pilot fallback. RLS and database
+   membership/permissions protect every signed-in page; frontend visibility
+   is not authorization. Follow
+   [`multi-tenant-onboarding.md`](./multi-tenant-onboarding.md) for owner
+   approval, staff invitations and the shared customer app release.
 
 ## Domain and HTTPS
 
