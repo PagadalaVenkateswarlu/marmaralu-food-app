@@ -50,7 +50,20 @@ corepack pnpm dlx supabase@latest db push --remote=YOUR_PROJECT_REF --password '
 
 The GitHub Actions workflow `Supabase migrations` requires the
 `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`
-secrets, plus a GitHub Environment with manual approval for production.
+secrets, plus GitHub Environments named exactly `staging` and `production`.
+Reuse the setup if it is already present; do not create duplicate projects or
+secrets. Store the same three secret names separately inside each environment,
+with each environment's own project ref and database password. A project-level
+secret shared by both runs can accidentally point a staging run at production.
+The access token may be reused only if it is authorized for both projects;
+prefer least-privilege access. Configure required reviewers/manual approval on
+the `production` environment.
+
+Important: the current workflow runs `migration list`, then `db push
+--dry-run`, then applies with `--yes` in the same job. Production's environment
+approval happens before those commands, not between dry-run and apply. Do not
+dispatch it for production until the remote migration ledger has been
+reconciled and the exact migration set is known to be safe.
 
 ## Vercel setup
 
@@ -61,10 +74,14 @@ secrets, plus a GitHub Environment with manual approval for production.
    install command to `corepack pnpm install --frozen-lockfile` and the build
    command to `corepack pnpm exec next build`. Use Node.js 24.x (24.3 or newer)
    and the repository's pnpm 10.34.11 package manager.
-3. Add the environment variables below under **Project Settings → Environment
-   Variables** for Development, Preview and Production. Give Preview a
-   separate staging Supabase project; do not point preview deployments at
-   production customer data.
+3. Reuse the existing Vercel project if it is already connected to this
+   repository; normally do not create a second Vercel project for Production.
+   Confirm **Root Directory** is `apps/web` and **Include source files outside
+   of the Root Directory** is enabled. In that project's **Settings →
+   Environment Variables**, assign the required names to Development, Preview
+   and Production scopes. Preview values must target a separate staging
+   Supabase project; Production values target production. Do not point Preview
+   at production customer data.
 
 Required:
 
